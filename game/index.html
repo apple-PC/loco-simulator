@@ -915,7 +915,9 @@ const AUD = (function () {
     if (cfg.vvvfStrategy) st.strategy = cfg.vvvfStrategy;
     if (cfg.volume !== undefined) {
       const v = Number(cfg.volume);
-      if (Number.isFinite(v)) baseGain = Math.max(0, Math.min(1, v / 100)) * 0.7;
+      // 音量 0 曾导致主增益为 0（此前设置页音量一直未生效，用户可能留有 0 值）；
+      // 静音统一由 M 键控制，这里保留可闻下限，避免"完全没声音"。
+      if (Number.isFinite(v) && v > 0) baseGain = Math.max(0.08, Math.min(1, v / 100)) * 0.7;
     }
   } catch(e) {}
 
@@ -1008,18 +1010,20 @@ class VvvfProc extends AudioWorkletProcessor {
       var v = s.sample * 0.42 + this.iir * 0.58;
       out[i] = Math.max(-1, Math.min(1, v * this.gain));
     }
-    // 把真实调制状态回传主线程，避免 UI 自行拼接模式名（会产生 L3L3L3… 累积）
+    // 回传真实调制状态仅供 HUD 调试；任何异常都不能影响音频处理循环
     this.reportTime += dt * out.length;
     if (this.reportTime >= 0.1) {
       this.reportTime = 0;
-      var es = this.mod.domain.es;
-      this.port.postMessage({
-        type: 'state',
-        f: this.mod.domain.getBaseWaveFrequency(),
-        cf: this.mod.domain.controlFrequency,
-        mode: (es && !es.isNone && es.pulseType) ? es.pulseType : 'NONE',
-        count: (es && es.pulseMode) ? es.pulseMode.pulseCount : 0
-      });
+      try {
+        var es = this.mod.domain.es;
+        this.port.postMessage({
+          type: 'state',
+          f: this.mod.domain.getBaseWaveFrequency(),
+          cf: this.mod.domain.controlFrequency,
+          mode: (es && !es.isNone && es.pulseType) ? es.pulseType : 'NONE',
+          count: (es && es.pulseMode) ? es.pulseMode.pulseCount : 0
+        });
+      } catch (e) { /* 回传失败不影响声音 */ }
     }
     return true;
   }
