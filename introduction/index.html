@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>介绍 · 电力机车模拟器</title>
+<link rel="icon" href="https://apple-pc.github.io/home/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="intro">
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="../"><svg viewBox="0 0 48 48" fill="none" stroke="#0071e3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="14" width="26" height="20" rx="4"/><path d="M12 14 L16 8 H28 L32 14"/><circle cx="16" cy="36" r="3"/><circle cx="28" cy="36" r="3"/><path d="M40 20 L44 20 L44 30 L40 30"/></svg>电力机车模拟器</a>
+  <button class="menu-btn" aria-label="菜单">☰</button>
+  <div class="links">
+    <a href="../" data-nav="home">概览</a>
+    <a href="../game/" data-nav="game">开始驾驶</a>
+    <a href="./" data-nav="intro">介绍</a>
+    <a href="../settings/" data-nav="settings">设置</a>
+  </div>
+  <a class="nav-cta" href="../game/">立即体验</a>
+</div></nav>
+
+<div class="page-hero wrap"><div class="eyebrow">Introduction</div><h1>一次完整的出勤</h1><p class="lead" style="margin-top:14px">从合上控制电源，到对标停车。每一步都有依据，每一步都有反馈。</p></div>
+
+<section class="section-sm wrap"><div class="prose">
+  <h2>开机流程</h2>
+  <ol>
+    <li>合「控制电源」钥匙开关——全车带电。</li>
+    <li>按 <code>3</code> 进入供电室，打开 1# 高压柜，合「辅助系统」刀开关。</li>
+    <li>回驾驶室（<code>1</code>）按「受电弓」——注意气动声与升弓动画。</li>
+    <li>再进供电室合「主断路器」——高压接通。</li>
+    <li>换向手柄推至前位，牵引手柄给档，列车起步。</li>
+  </ol>
+  <p>任何一步次序错误都会触发联锁拦截并给出提示，这正是真实机务作业要求的操作顺序。</p>
+</section>
+
+<section class="section-sm wrap"><div class="prose">
+  <h2>操作一览</h2>
+  <table>
+    <tr><th>操作</th><th>说明</th></tr>
+    <tr><td>左键</td><td>按 3D 按钮 / 合刀开关</td></tr>
+    <tr><td>按住手柄拖动</td><td>推拉换向、牵引手柄（松手吸附档位）</td></tr>
+    <tr><td>右键</td><td>反向操作手柄</td></tr>
+    <tr><td>↑ / ↓</td><td>牵引档位 0–4</td></tr>
+    <tr><td>← / →</td><td>换向 前 / 0 / 后</td></tr>
+    <tr><td>空格</td><td>紧急制动</td></tr>
+    <tr><td>B</td><td>大闸：运转 → 全制 → 紧急</td></tr>
+    <tr><td>H</td><td>电笛</td></tr>
+    <tr><td>C</td><td>展开 / 收起开机检查单</td></tr>
+    <tr><td>1 / 2 / 3</td><td>驾驶室 / 车外跟随 / 供电室</td></tr>
+    <tr><td>M</td><td>静音切换</td></tr>
+  </table>
+</div></section>
+
+<section class="section-sm wrap"><div class="prose">
+  <h2>VVVF 声音链</h2>
+  <p>本模拟器的牵引电机声音由三电平逆变器模型实时合成，而非预录音频或简单振荡器：</p>
+  <ul>
+    <li><b>基波频率</b>由当前档位与速度决定，经 Jerk 限幅平滑变化：</li>
+    <li><b>调制策略</b>按频率段自动选择：低频异步调制（ASYNC）、中频同步调制（SYNC）、高频特定谐波消除（SHE）。</li>
+    <li><b>三相桥臂状态</b>由基波与载波比较得出（u/v/w ∈ -1/0/+1），线电压 = Vdc ×（相状态之差）。</li>
+    <li><b>电机电流模型</b>经电感滤波后，叠加载波边带输出为音频。</li>
+  </ul>
+  <p>可在 <a href="../settings/" style="color:var(--blue)">设置页</a> 切换 5 套变频器策略，对比不同厂商的听感差异。</p>
+</section>
+
+<section class="section-sm wrap"><div class="prose">
+  <h2>玩法特点</h2>
+  <ul>
+    <li><b>对标评分</b>：停车标位于固定里程，通过 ±1m / ±2.5m 分级给分。</li>
+    <li><b>调度电台</b>：接听调度指令，道岔位置与信号机联动。</li>
+    <li><b>电阻制动 / 恒速</b>：长下坡使用电阻制动，恒速模式自动维持设定速度。</li>
+    <li><b>四套环境</b>：白天、黄昏、夜间、雨天，光影与雨刷同步变化。</li>
+  </ul>
+</section>
+
+<footer class="wrap">
+  <div>由 apple-pc（天天向上）制作 · <a href="https://apple-pc.github.io/home/">返回导航首页</a></div>
+  <div style="margin-top:10px">如果这个项目对你有帮助，欢迎在 <a href="https://afdian.com/a/apple-pc" target="_blank" rel="noopener">爱发电</a> 支持我。</div>
+</footer>
+<script src="../assets/site.js"></script>
+<script defer src="https://apple-pc.github.io/macl/afd-float.js"></script>
+</body>
+</html>
