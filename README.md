@@ -1,6 +1,17 @@
 # 电力机车模拟器 · Loco Simulator
 
-第一人称视角的 3D 电力机车驾驶模拟器，单文件 HTML（Three.js r128），直接打开即可运行。
+[在线体验](https://apple-pc.github.io/loco-simulator/game/) · [介绍](https://apple-pc.github.io/loco-simulator/introduction/) · [设置](https://apple-pc.github.io/loco-simulator/settings/)
+
+第一人称视角的 3D 电力机车驾驶模拟器。单文件 HTML（Three.js r128）+ Apple 风格多页面站点，无需后端。
+
+## 页面结构
+
+| 路径 | 说明 |
+| --- | --- |
+| `/` | 产品主页（概览、特性、实时预览） |
+| `/game/` | 模拟器本体（点击进入全功能） |
+| `/introduction/` | 玩法介绍、开机流程、VVVF 原理 |
+| `/settings/` | 变频器策略、音量、画质、FPS 显示（保存在本机 localStorage） |
 
 ## 玩法
 
@@ -16,6 +27,7 @@
 | H | 电笛 |
 | C | 展开 / 收起开机检查单 |
 | 1 / 2 / 3 | 驾驶室 / 车外跟随 / 供电室 |
+| M | 静音切换 |
 
 ## 开机流程
 
@@ -27,12 +39,13 @@
 
 ## 特性
 
-- PBR 材质 + ACESFilmic 色调映射，无过曝
-- 27° 倾斜操纵台，所有按钮为真实 3D 网格 + Canvas 文字贴图
-- 完整联锁逻辑、空气制动时间常数（列车管排风 → 制动缸充风）、电阻制动、恒速
-- WebAudio 实时合成：VVVF 变频啸叫、电机低鸣、制动排风、受电弓气动、轨道接缝
-- 站台对标评分、调度电台、道岔扳动与信号机联动
-- 白天 / 黄昏 / 夜间 / 雨天四套环境
+- **三电平 VVVF 实时音频（v2.3）**：AudioWorklet 逐采样合成，三相桥臂 SPWM / 同步调制 / 特定谐波消除（SHE）。5 套策略按模组 YAML 标定：Alstom、Siemens、Default、TN27、Toyodenki，可在设置页切换。
+- **牵引特性曲线**：恒扭矩区 → 恒功率区 → 弱磁区；粘着限制与空转、再生制动与电阻制动。
+- PBR 材质 + ACESFilmic 色调映射；27° 倾斜操纵台，按钮均为真实 3D 网格 + Canvas 文字贴图。
+- 完整联锁逻辑、空气制动两级时间常数（列车管排风 → 制动缸充风）。
+- 站台对标评分、调度电台、道岔扳动与信号机联动。
+- 白天 / 黄昏 / 夜间 / 雨天四套环境，含雨刷与车头灯。
+
 ## 💛 支持作者
 
 如果这个项目对你有帮助，欢迎在 [爱发电](https://afdian.com/a/apple-pc) 支持我，你的支持是我继续创作的动力～
