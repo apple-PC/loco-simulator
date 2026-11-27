@@ -1312,7 +1312,7 @@ scene.add(curveGroup);
   curveGroup.add(bed);
 
   const railMat = std(0x9aa2aa, 0.3, 0.95);
-  [-0.7175, 0.7175].forEach(function (x) {
+  [-0.75, 0.75].forEach(function (x) {
     const r = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.16, 1200), railMat);
     r.position.set(x, 0.21, 0);
     curveGroup.add(r);
@@ -1585,7 +1585,7 @@ function setAspect(kind) {
   }
 
   // 基本轨（直股）
-  [-0.7175, 0.7175].forEach(function (x) {
+  [-0.75, 0.75].forEach(function (x) {
     box(0.075, 0.15, 16, railMat, x, 0.25, 0, g);
   });
 
@@ -1934,9 +1934,9 @@ const BODY = { x: 1.66, y0: 0.62, y1: 3.05, zf: -2.85, zr: 13.6 };
     box(2.1, 0.5, 3.4, bogieMat, 0, 0.98, bz);
     [-1, 1].forEach(function (sx) {
       [-1.15, 0, 1.15].forEach(function (oz) {
-        const w = cyl(0.42, 0.42, 0.24, 18, wheelMat, sx * 0.78, 0.71, bz + oz);
+        const w = cyl(0.42, 0.42, 0.24, 18, wheelMat, sx * 0.75, 0.71, bz + oz);
         w.rotation.z = PI / 2;
-        const hub = cyl(0.16, 0.16, 0.27, 12, std(0x14171a, 0.7, 0.5), sx * 0.78, 0.71, bz + oz);
+        const hub = cyl(0.16, 0.16, 0.27, 12, std(0x14171a, 0.7, 0.5), sx * 0.75, 0.71, bz + oz);
         hub.rotation.z = PI / 2;
       });
     });
@@ -3718,10 +3718,11 @@ function updateWorld(dt) {
   const curve = (Math.sin(S.dist / 420) * 2.4 + Math.sin(S.dist / 173 + 1.3) * 0.9);
   const curveAhead = (Math.sin((S.dist + 260) / 420) * 2.4 + Math.sin((S.dist + 260) / 173 + 1.3) * 0.9);
   const curveYaw = Math.atan2(curveAhead - curve, 260);
-  curveGroup.position.x = -curve;
+  // 车体固定不动：轨道平移会让车脱离钢轨，因此只保留远处旋转暗示弯道
+  curveGroup.position.x = 0;
   curveGroup.rotation.y = curveYaw;
   if (typeof scene !== 'undefined' && scene.userData.curveSceners) {
-    scene.userData.curveSceners.forEach(function (o) { o.position.x = -curve; });
+    scene.userData.curveSceners.forEach(function (o) { o.position.x = 0; });
   }
 
   for (let i = 0; i < scrollers.length; i++) {
