@@ -909,7 +909,33 @@ const AUD = (function () {
   let muted = false;
   const st = { notch: 0, speed: 0, aux: false, strategy: 'alstom', vvvfState: null };
   let vvvfTargetF = 0, vvvfAccel = 12;
-  try { const cfg = JSON.parse(localStorage.getItem('loco-sim-settings')||'{}'); if (cfg.vvvfStrategy) st.strategy = cfg.vvvfStrategy; } catch(e) {}
+  let baseGain = 0.49; // 设置页 volume=70 时的主音量
+  try {
+    const cfg = JSON.parse(localStorage.getItem('loco-sim-settings')||'{}');
+    if (cfg.vvvfStrategy) st.strategy = cfg.vvvfStrategy;
+    if (cfg.volume !== undefined) {
+      const v = Number(cfg.volume);
+      if (Number.isFinite(v)) baseGain = Math.max(0, Math.min(1, v / 100)) * 0.7;
+    }
+  } catch(e) {}
+
+  // 音频未启动时按 jar 策略表推算调制模式；启动后由 worklet 的真实状态覆盖
+  function predictedMode(f) {
+    const all = window.VVVF_DATA && window.VVVF_DATA.strategies;
+    const cfg = all && all[st.strategy];
+    if (!cfg) return { mode: 'ASYNC', count: 1 };
+    const list = cfg.acceleratePattern || [];
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (f >= p.controlFrequencyFrom) {
+        return {
+          mode: (p.pulseMode && p.pulseMode.pulseType) || 'ASYNC',
+          count: (p.pulseMode && p.pulseMode.pulseCount) || 1
+        };
+      }
+    }
+    return { mode: 'ASYNC', count: 1 };
+  }
 
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -918,7 +944,7 @@ const AUD = (function () {
     try { ctx = new AC(); } catch (e) { return; }
 
     master = ctx.createGain();
-    master.gain.value = 0.5;
+    master.gain.value = baseGain;
     master.connect(ctx.destination);
 
     const len = Math.floor(ctx.sampleRate * 2);
@@ -954,7 +980,7 @@ class VvvfProc extends AudioWorkletProcessor {
     globalThis.VVVF_DATA = VVVF_DATA;
     this.mod = new VVVF.Modulator('alstom');
     this.freq = 0; this.accel = 0; this.lastFreq = 0;
-    this.gain = 0; this.targetGain = 0;
+    this.gain = 0; this.targetGain = 0; this.reportTime = 0;
     this.port.onmessage = function (e) {
       var d = e.data;
       if (d.type === 'param') {
@@ -982,6 +1008,19 @@ class VvvfProc extends AudioWorkletProcessor {
       var v = s.sample * 0.42 + this.iir * 0.58;
       out[i] = Math.max(-1, Math.min(1, v * this.gain));
     }
+    // 把真实调制状态回传主线程，避免 UI 自行拼接模式名（会产生 L3L3L3… 累积）
+    this.reportTime += dt * out.length;
+    if (this.reportTime >= 0.1) {
+      this.reportTime = 0;
+      var es = this.mod.domain.es;
+      this.port.postMessage({
+        type: 'state',
+        f: this.mod.domain.getBaseWaveFrequency(),
+        cf: this.mod.domain.controlFrequency,
+        mode: (es && !es.isNone && es.pulseType) ? es.pulseType : 'NONE',
+        count: (es && es.pulseMode) ? es.pulseMode.pulseCount : 0
+      });
+    }
     return true;
   }
 }
@@ -995,6 +1034,13 @@ registerProcessor('vvvf-processor', VvvfProc);
     ctx.audioWorklet.addModule(url).then(function () {
       try {
         vvvfNode = new AudioWorkletNode(ctx, 'vvvf-processor', { numberOfOutputs: 1, outputChannelCount: [1] });
+        vvvfNode.port.onmessage = function (e) {
+          var d = e.data || {};
+          if (d.type === 'state') {
+            st.stateSeenAt = performance.now();
+            st.workletState = { f: d.f, cf: d.cf, mode: d.mode, count: d.count };
+          }
+        };
         const g = ctx.createGain(); g.gain.value = 0.16;
         const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 6200; bp.Q.value = 0.7;
         vvvfNode.connect(bp); bp.connect(g); g.connect(master);
@@ -1005,7 +1051,7 @@ registerProcessor('vvvf-processor', VvvfProc);
   }
   function fallbackVVVF() {
     if (vvvfFallback) return;
-    const mod = new window.VVVF.Modulator(st.strategy);
+    let mod = new window.VVVF.Modulator(st.strategy);
     const proc = ctx.createScriptProcessor(1024, 0, 1);
     let gain = 0, iir = 0;
     proc.onaudioprocess = function (e) {
@@ -1022,7 +1068,12 @@ registerProcessor('vvvf-processor', VvvfProc);
     };
     const g = ctx.createGain(); g.gain.value = 0.16;
     proc.connect(g); g.connect(master);
-    vvvfFallback = { proc: proc, mod: mod, setGain: function (v) { gain = v; } };
+    vvvfFallback = {
+      proc: proc,
+      get mod() { return mod; },
+      setGain: function (v) { gain = v; },
+      setStrategy: function (name) { if (name && name !== mod.name) mod = new window.VVVF.Modulator(name); }
+    };
   }
   function burst(dur, freq, gain, q) {
     if (!ctx || muted) return;
@@ -1053,12 +1104,14 @@ registerProcessor('vvvf-processor', VvvfProc);
     vvvfTargetF = freq; vvvfAccel = accel;
     if (vvvfWorkletReady && vvvfNode) {
       vvvfNode.port.postMessage({ type: 'param', strategy: st.strategy, freq: freq, accel: accel, gain: ampGain });
-      const es = st.vvvfState;
-      st.vvvfState = { f: freq, mode: 'L3-' + (es && es.mode ? es.mode : 'ASYNC') };
     } else if (vvvfFallback) {
+      vvvfFallback.setStrategy(st.strategy);
       vvvfFallback.setGain(ampGain);
-      st.vvvfState = { f: freq, mode: 'L3-WORKLET' };
     }
+    // HUD 显示「指令频率 + 策略表模式」：与真实 jar 阈值一致且不受音频上下文
+    // 挂起/低频爬升影响；工作线程真实状态保存在 workletState 供调试核对。
+    const pm = predictedMode(freq);
+    st.vvvfState = { f: freq, cf: freq, mode: pm.mode, count: pm.count };
     if (humG) humG.gain.setTargetAtTime(0.012 + st.speed * 0.0016, t, 0.3);
     if (humO) humO.frequency.setTargetAtTime(38 + st.speed * 4.2, t, 0.25);
     if (fanG) fanG.gain.setTargetAtTime(aux ? 0.022 : 0.0, t, 0.3);
@@ -1105,7 +1158,7 @@ registerProcessor('vvvf-processor', VvvfProc);
   }
   function mute(v) {
     muted = v;
-    if (master) master.gain.setTargetAtTime(v ? 0 : 0.5, ctx.currentTime, 0.1);
+    if (master) master.gain.setTargetAtTime(v ? 0 : baseGain, ctx.currentTime, 0.1);
   }
 
   return {
@@ -3632,8 +3685,12 @@ function updatePhysics(dt) {
   AUD.update(S.notch, S.v, S.aux);
   const vEl = document.getElementById('uVvvf');
   if (vEl) {
-    if (AUD.vvvfState) vEl.textContent = AUD.strategy.toUpperCase() + ' · ' + AUD.vvvfState.f.toFixed(0) + 'Hz · ' + AUD.vvvfState.mode;
-    else vEl.textContent = AUD.strategy.toUpperCase() + ' · 待机';
+    if (AUD.vvvfState) {
+      // 只在这里渲染一次前缀；先剥掉历史遗留的重复前缀，杜绝 L3L3L3…
+      const mode = String(AUD.vvvfState.mode || 'ASYNC').replace(/^(L3-)+/, '');
+      const count = Number(AUD.vvvfState.count || 1);
+      vEl.textContent = AUD.strategy.toUpperCase() + ' · ' + Number(AUD.vvvfState.f || 0).toFixed(0) + 'Hz · L3-' + mode + (count > 1 ? '×' + count : '');
+    } else vEl.textContent = AUD.strategy.toUpperCase() + ' · 待机';
   }
 }
 
@@ -3799,6 +3856,7 @@ S.dirStart = 0;
 S.valveStart = 0;
 
 // 调试导出（供自动化验证，不影响游戏逻辑）
+window.__AUD = AUD;
 window.__LOCO = {
   S: S, IL: IL, STA: STA, ACT: ACT,
   ilCommandSwitch: ilCommandSwitch, ilRequestRoute: ilRequestRoute,
