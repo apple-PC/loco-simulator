@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设置 · 电力机车模拟器</title>
+<link rel="icon" href="https://apple-pc.github.io/home/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="settings">
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="../"><svg viewBox="0 0 48 48" fill="none" stroke="#0071e3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="14" width="26" height="20" rx="4"/><path d="M12 14 L16 8 H28 L32 14"/><circle cx="16" cy="36" r="3"/><circle cx="28" cy="36" r="3"/><path d="M40 20 L44 20 L44 30 L40 30"/></svg>电力机车模拟器</a>
+  <button class="menu-btn" aria-label="菜单">☰</button>
+  <div class="links">
+    <a href="../" data-nav="home">概览</a>
+    <a href="../game/" data-nav="game">开始驾驶</a>
+    <a href="../introduction/" data-nav="intro">介绍</a>
+    <a href="./" data-nav="settings">设置</a>
+  </div>
+  <a class="nav-cta" href="../game/">立即体验</a>
+</div></nav>
+
+<div class="page-hero wrap"><div class="eyebrow">Settings</div><h1>设置</h1><p class="lead" style="margin-top:14px">偏好保存在本机浏览器，下次打开自动生效。</p></div>
+
+<section class="section-sm wrap"><div class="prose" style="max-width:680px">
+  <h2>音频与变频器</h2>
+  <div class="setting">
+    <div><div class="label">变频器策略</div><div class="hint">影响 VVVF 调制模式与听感；Alstom 为唯一带 SHE 的策略</div></div>
+    <div class="segmented" data-key="vvvfStrategy">
+      <button data-value="alstom">Alstom</button><button data-value="siemens">Siemens</button>
+      <button data-value="default">Default</button><button data-value="tn27">TN27</button>
+      <button data-value="toyodenki">Toyodenki</button>
+    </div>
+  </div>
+  <div class="setting">
+    <div><div class="label">主音量</div><div class="hint">模拟器内按 M 键可随时静音</div></div>
+    <div style="display:flex;align-items:center;gap:12px"><input type="range" id="volume" min="0" max="100" step="5"><span class="stat" id="volumeVal" style="font-size:16px;min-width:44px">70%</span></div>
+  </div>
+
+  <h2>画面</h2>
+  <div class="setting">
+    <div><div class="label">渲染质量</div><div class="hint">高：真实阴影 + 2048 阴影贴图；低：关闭阴影提升帧率</div></div>
+    <div class="segmented" data-key="quality">
+      <button data-value="high">高</button><button data-value="low">低</button>
+    </div>
+  </div>
+  <div class="setting">
+    <div><div class="label">显示帧率</div><div class="hint">在 HUD 显示当前 FPS</div></div>
+    <div class="segmented" data-key="showFps">
+      <button data-value="true">开</button><button data-value="false">关</button>
+    </div>
+  </div>
+
+  <div class="setting" style="border-bottom:0">
+    <div><div class="label">重置设置</div><div class="hint">恢复所有偏好为默认值</div></div>
+    <button class="btn btn-ghost" id="resetBtn" style="font-size:14px;padding:9px 18px">恢复默认</button>
+  </div>
+</div></section>
+
+<section class="section-sm wrap"><div class="prose">
+  <div class="card" style="background:#f5f8ff">
+    <h3>设置如何生效</h3>
+    <p>本页设置写入浏览器本地存储。模拟器启动时会读取变频器策略与音量；渲染质量与帧率显示将在下次进入游戏时应用。若在游戏中途修改，请刷新游戏页面。</p>
+  </div>
+</div></section>
+
+<footer class="wrap">
+  <div>由 apple-pc（天天向上）制作 · <a href="https://apple-pc.github.io/home/">返回导航首页</a></div>
+  <div style="margin-top:10px">如果这个项目对你有帮助，欢迎在 <a href="https://afdian.com/a/apple-pc" target="_blank" rel="noopener">爱发电</a> 支持我。</div>
+</footer>
+<script src="../assets/site.js"></script>
+<script defer src="https://apple-pc.github.io/macl/afd-float.js"></script>
+</body>
+</html>
