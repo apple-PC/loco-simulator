@@ -2,13 +2,13 @@
 
 [在线体验](https://apple-pc.github.io/loco-simulator/game/) · [介绍](https://apple-pc.github.io/loco-simulator/introduction/) · [设置](https://apple-pc.github.io/loco-simulator/settings/)
 
-第一人称视角的 3D 电力机车驾驶模拟器。单文件 HTML（Three.js r128）+ Apple 风格多页面站点，无需后端。
+第一人称视角的 3D 电力机车驾驶模拟器。单文件 HTML（Three.js r128）+ 深色驾驶舱风格多页面站点，无需后端。
 
 ## 页面结构
 
 | 路径 | 说明 |
 | --- | --- |
-| `/` | 产品主页（概览、特性、实时预览） |
+| `/` | 全屏沉浸式启动页（远山轨道 key art、实时雨丝、Enter 直接启动） |
 | `/game/` | 模拟器本体（点击进入全功能） |
 | `/introduction/` | 玩法介绍、开机流程、VVVF 原理 |
 | `/settings/` | 变频器策略、音量、画质、FPS 显示（保存在本机 localStorage） |
