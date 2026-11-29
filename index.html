@@ -2,94 +2,159 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>电力机车模拟器 · Loco Simulator</title>
-<meta name="description" content="第一人称 3D 电力机车驾驶模拟器，三电平 VVVF 实时音频，真实联锁与空气制动。">
+<meta name="description" content="第一人称 3D 电力机车驾驶模拟器：三电平 VVVF 实时音频合成、完整联锁逻辑、真实空气制动时间常数。">
+<meta name="theme-color" content="#05080b">
+<meta property="og:title" content="电力机车模拟器 · Loco Simulator">
+<meta property="og:description" content="第一人称 3D 驾驶舱，三电平 VVVF 实时音频，完整联锁与空气制动。">
+<meta property="og:type" content="website">
 <link rel="icon" href="https://apple-pc.github.io/home/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/home.css">
 </head>
-<body data-page="home">
-<nav class="nav"><div class="nav-in">
-  <a class="brand" href="./"><svg viewBox="0 0 48 48" fill="none" stroke="#0071e3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="8" y="14" width="26" height="20" rx="4"/><path d="M12 14 L16 8 H28 L32 14"/><circle cx="16" cy="36" r="3"/><circle cx="28" cy="36" r="3"/><path d="M40 20 L44 20 L44 30 L40 30"/></svg>电力机车模拟器</a>
-  <button class="menu-btn" aria-label="菜单">☰</button>
-  <div class="links">
-    <a href="./" data-nav="home">概览</a>
-    <a href="game/" data-nav="game">开始驾驶</a>
-    <a href="introduction/" data-nav="intro">介绍</a>
-    <a href="settings/" data-nav="settings">设置</a>
-  </div>
-  <a class="nav-cta" href="game/">立即体验</a>
-</div></nav>
+<body class="home" data-page="home">
 
-<header class="hero wrap">
-  <div class="eyebrow">HXD · 电力机车驾驶模拟</div>
-  <h1>驾驶，从细节开始。</h1>
-  <p class="lead sub">第一人称 3D 驾驶舱。三电平 VVVF 实时音频、完整联锁逻辑、空气制动时间常数——不是游戏化操作，是还原一次真实的出勤。</p>
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="game/">开始驾驶 →</a>
-    <a class="btn btn-ghost" href="introduction/">了解玩法</a>
-  </div>
-  <div class="device">
-    <span class="badge">LIVE PREVIEW · 点击开始驾驶进入全功能</span>
-    <iframe src="game/index.html" title="模拟器预览" loading="lazy" scrolling="no"></iframe>
-  </div>
-  <div class="stat-row">
-    <div><span class="stat">L3</span><small>三电平调制</small></div>
-    <div><span class="stat">5</span><small>变频器策略</small></div>
-    <div><span class="stat">0–4</span><small>牵引档位</small></div>
-    <div><span class="stat">4</span><small>天气时段</small></div>
-  </div>
-</header>
+<!-- ================= 背景舞台 ================= -->
+<div class="stage" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="horizon"></div>
 
-<section class="section wrap">
-  <div class="center" style="margin-bottom:52px">
-    <div class="eyebrow">为什么 different</div>
-    <h2>把「听感」当成第一优先级</h2>
-    <p class="lead" style="margin:14px auto 0;max-width:640px">VVVF 不再是简单的音调映射，而是按真实逆变器逻辑逐采样合成的声音链。</p>
-  </div>
-  <div class="grid">
-    <div class="card"><div class="icon">◈</div><h3>三电平 SHE 调制</h3><p>特定谐波消除与异步/同步调制自动切换，载波啸叫与电机边带随速度真实变化。</p></div>
-    <div class="card"><div class="icon">◎</div><h3>五套策略参数</h3><p>Alstom、Siemens、Default、TN27、Toyodenki——按模组 YAML 标定，可在设置中切换。</p></div>
-    <div class="card"><div class="icon">⌁</div><h3>空气制动滞后</h3><p>列车管排风 → 制动缸充风的两级时间常数；全制与紧急制动有真实的建立过程。</p></div>
-    <div class="card"><div class="icon">▦</div><h3>完整联锁</h3><p>控制电源 → 辅助系统 → 受电弓 → 主断 → 换向 → 牵引，步步校验，违规有提示。</p></div>
-    <div class="card"><div class="icon">◐</div><h3>四套环境</h3><p>白天、黄昏、夜间、雨天，配合真实阴影与天空穹顶，同一段线路不同氛围。</p></div>
-    <div class="card"><div class="icon">⊞</div><h3>站台对标</h3><p>停车标对标评分，误差分级即时反馈；调度电台、道岔与信号机联动。</p></div>
-  </div>
-</section>
+  <svg class="ridge" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="rgG" x1="0" y1="494" x2="0" y2="562" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0a1721" stop-opacity=".95"/>
+        <stop offset=".55" stop-color="#060d13"/>
+        <stop offset="1" stop-color="#04070a" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M560 514 Q605 508 627.5 510 Q650 512 672.5 508 Q695 504 717.5 506.5 Q740 509 762.5 505.5 Q785 502 807.5 505 Q830 508 852.5 503.5 Q875 499 897.5 502.5 Q920 506 942.5 508.5 Q965 511 987.5 507 Q1010 503 1032.5 499.5 Q1055 496 1077.5 500 Q1100 504 1122.5 507 Q1145 510 1167.5 505.5 Q1190 501 1212.5 498 Q1235 495 1257.5 500 Q1280 505 1302.5 508 Q1325 511 1347.5 507.5 Q1370 504 1395 508 Q1420 512 1430 510.5 L1440 509 L1440 562 L560 562 Z" fill="url(#rgG)"/>
+    <g stroke="#08131a" fill="none" stroke-width="1.4" stroke-linecap="round">
+      <path d="M1108 504 L1113 478 L1118 504"/>
+      <path d="M1109.9 496 H1116.1 M1111.3 487 H1114.7"/>
+      <path d="M1113 478 L1113 471"/>
+    </g>
+  </svg>
 
-<section class="section-sm wrap">
-  <div class="feature">
-    <div>
-      <div class="eyebrow">驾驶舱</div>
-      <h2>每一个按钮都是真的</h2>
-      <p>27° 倾斜操纵台，所有按钮为真实 3D 网格 + Canvas 文字贴图。手柄可拖拽推拉，松手吸附档位。指针仪表实时反映风压与速度。</p>
+  <svg class="track" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="tieG" x1="0" y1="516" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#a8d8f5" stop-opacity=".25"/>
+        <stop offset=".45" stop-color="#bfe2fa" stop-opacity=".7"/>
+        <stop offset="1" stop-color="#e6f5ff" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="railG" x1="0" y1="516" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#8fc8ec" stop-opacity="0"/>
+        <stop offset=".3" stop-color="#a8d8f5" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#f2fbff" stop-opacity="1"/>
+      </linearGradient>
+      <radialGradient id="sigG">
+        <stop offset="0" stop-color="#7ff0c8" stop-opacity=".9"/>
+        <stop offset=".35" stop-color="#4fd6a3" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#4fd6a3" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="sigY">
+        <stop offset="0" stop-color="#ffd69a" stop-opacity=".9"/>
+        <stop offset=".35" stop-color="#ffb545" stop-opacity=".32"/>
+        <stop offset="1" stop-color="#ffb545" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g class="ties">
+      <line x1="957.9" y1="519.4" x2="998.1" y2="519.4" stroke="url(#tieG)" stroke-width="1.0" opacity="0.10"/>
+      <line x1="953.1" y1="527.2" x2="1002.9" y2="527.2" stroke="url(#tieG)" stroke-width="1.1" opacity="0.12"/>
+      <line x1="946.3" y1="538.3" x2="1009.7" y2="538.3" stroke="url(#tieG)" stroke-width="1.2" opacity="0.13"/>
+      <line x1="937.6" y1="552.4" x2="1018.4" y2="552.4" stroke="url(#tieG)" stroke-width="1.4" opacity="0.15"/>
+      <line x1="927.3" y1="569.2" x2="1028.7" y2="569.2" stroke="url(#tieG)" stroke-width="1.6" opacity="0.18"/>
+      <line x1="915.5" y1="588.5" x2="1040.5" y2="588.5" stroke="url(#tieG)" stroke-width="1.8" opacity="0.20"/>
+      <line x1="902.1" y1="610.2" x2="1053.9" y2="610.2" stroke="url(#tieG)" stroke-width="2.0" opacity="0.23"/>
+      <line x1="887.4" y1="634.2" x2="1068.6" y2="634.2" stroke="url(#tieG)" stroke-width="2.3" opacity="0.27"/>
+      <line x1="871.3" y1="660.4" x2="1084.7" y2="660.4" stroke="url(#tieG)" stroke-width="2.6" opacity="0.31"/>
+      <line x1="853.9" y1="688.7" x2="1102.1" y2="688.7" stroke="url(#tieG)" stroke-width="2.9" opacity="0.35"/>
+      <line x1="835.2" y1="719.1" x2="1120.8" y2="719.1" stroke="url(#tieG)" stroke-width="3.2" opacity="0.39"/>
+      <line x1="815.3" y1="751.5" x2="1140.7" y2="751.5" stroke="url(#tieG)" stroke-width="3.6" opacity="0.44"/>
+      <line x1="794.2" y1="785.8" x2="1161.8" y2="785.8" stroke="url(#tieG)" stroke-width="4.0" opacity="0.49"/>
+      <line x1="771.9" y1="822.0" x2="1184.1" y2="822.0" stroke="url(#tieG)" stroke-width="4.3" opacity="0.54"/>
+      <line x1="748.5" y1="860.1" x2="1207.5" y2="860.1" stroke="url(#tieG)" stroke-width="4.8" opacity="0.59"/>
+      <line x1="724.0" y1="900.0" x2="1232.0" y2="900.0" stroke="url(#tieG)" stroke-width="5.2" opacity="0.65"/>
+    </g>
+    <path d="M742.0 900 L975 522" stroke="url(#railG)" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M1214.0 900 L981 522" stroke="url(#railG)" stroke-width="4.4" stroke-linecap="round"/>
+    <g class="sig sig-a">
+      <circle cx="846" cy="505" r="26" fill="url(#sigG)"/>
+      <circle cx="846" cy="505" r="2.6" fill="#9dfad4"/>
+    </g>
+    <g class="sig sig-b">
+      <circle cx="1112" cy="501" r="26" fill="url(#sigY)"/>
+      <circle cx="1112" cy="501" r="2.6" fill="#ffe3b5"/>
+    </g>
+  </svg>
+
+  <div class="floor"></div>
+  <div class="beam"></div>
+  <canvas id="rain"></canvas>
+  <div class="glow" id="glow"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<!-- ================= 内容 ================= -->
+<main class="frame">
+
+  <header class="topbar">
+    <a class="brand-mark" href="./">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#4fd6a3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="14" width="26" height="20" rx="4"/>
+        <path d="M12 14 L16 8 H28 L32 14"/>
+        <circle cx="16" cy="36" r="2.6"/><circle cx="28" cy="36" r="2.6"/>
+        <path d="M40 20 L44 20 L44 30 L40 30"/>
+        <path d="M14 24 h6"/>
+      </svg>
+      电力机车模拟器<em>Loco Simulator</em>
+    </a>
+    <nav class="topnav">
+      <a href="introduction/">操作说明</a>
+      <a href="settings/">设置</a>
+      <a class="go" href="game/">开始驾驶</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">HXD <span>Electric Locomotive</span></div>
+    <h1 class="title">电力机车<span class="thin">模拟器</span></h1>
+    <p class="desc">
+      第一人称 3D 驾驶舱，三电平 VVVF 实时音频合成。<br>
+      从合上控制电源到对标停车——还原一次真实的出勤。
+    </p>
+    <div class="cta">
+      <a class="play" id="playBtn" href="game/">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6l9.4 5.4L4 13.4z"/></svg>
+        开始驾驶<kbd>Enter</kbd>
+      </a>
+      <a class="ghost" href="introduction/">操作说明</a>
+      <a class="ghost" href="settings/">设置</a>
     </div>
-    <div class="visual">CAB VIEW · 3D COCKPIT</div>
+  </section>
+
+  <footer class="spec">
+    <div class="it"><span class="k">调制方式</span><span class="v">三电平 <i>SHE</i></span></div>
+    <div class="it"><span class="k">变频器策略</span><span class="v">5 套可切换</span></div>
+    <div class="it"><span class="k">牵引档位</span><span class="v">0 – 4</span></div>
+    <div class="it"><span class="k">环境</span><span class="v">昼 · 昏 · 夜 · 雨</span></div>
+    <div class="it end"><span class="k">Build</span><span class="v">2026.11 · apple-pc</span></div>
+  </footer>
+
+</main>
+
+<!-- ================= 启动转场 ================= -->
+<div class="fx" id="fx" aria-hidden="true">
+  <div class="core">
+    <div class="t">接通牵引系统</div>
+    <div class="track"><i></i></div>
+    <div class="s">正在加载驾驶室…</div>
   </div>
-</section>
+</div>
 
-<section class="section-sm wrap">
-  <div class="feature reverse">
-    <div class="visual" style="background:linear-gradient(145deg,#1a1208,#3a2a12)">VVVF · 实时声音链</div>
-    <div>
-      <div class="eyebrow">声音</div>
-      <h2>从档位到波形，逐采样合成</h2>
-      <p>基波频率经 Jerk 限幅，按策略选择调制方式，生成三相桥臂状态；线电压驱动简化电机电流模型，经带通滤波输出。这是真实逆变器的逻辑，不只是"变调"。</p>
-    </div>
-  </div>
-</section>
-
-<section class="section center wrap">
-  <div class="eyebrow">准备出勤？</div>
-  <h2>现在就上车。</h2>
-  <div class="hero-actions"><a class="btn btn-primary" href="game/">开始驾驶 →</a><a class="btn btn-ghost" href="settings/">调整设置</a></div>
-</section>
-
-<footer class="wrap">
-  <div>由 apple-pc（天天向上）制作 · <a href="https://apple-pc.github.io/go/">返回导航首页</a></div>
-  <div style="margin-top:10px">如果这个项目对你有帮助，欢迎在 <a href="https://afdian.com/a/apple-pc" target="_blank" rel="noopener">爱发电</a> 支持我。</div>
-</footer>
+<script src="assets/home.js"></script>
 <script src="assets/site.js"></script>
 <script defer src="https://apple-pc.github.io/macl/afd-float.js"></script>
 </body>
