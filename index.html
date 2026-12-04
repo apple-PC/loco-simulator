@@ -9,6 +9,8 @@
 <meta property="og:title" content="电力机车模拟器 · Loco Simulator">
 <meta property="og:description" content="第一人称 3D 驾驶舱，三电平 VVVF 实时音频，完整联锁与空气制动。">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://apple-pc.github.io/loco-simulator/assets/hero-locomotive.jpg">
+<link rel="preload" as="image" href="assets/hero-locomotive.jpg">
 <link rel="icon" href="https://apple-pc.github.io/home/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/home.css">
@@ -17,82 +19,10 @@
 
 <!-- ================= 背景舞台 ================= -->
 <div class="stage" aria-hidden="true">
-  <div class="sky"></div>
-  <div class="horizon"></div>
-
-  <svg class="ridge" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="rgG" x1="0" y1="494" x2="0" y2="562" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="#0a1721" stop-opacity=".95"/>
-        <stop offset=".55" stop-color="#060d13"/>
-        <stop offset="1" stop-color="#04070a" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <path d="M560 514 Q605 508 627.5 510 Q650 512 672.5 508 Q695 504 717.5 506.5 Q740 509 762.5 505.5 Q785 502 807.5 505 Q830 508 852.5 503.5 Q875 499 897.5 502.5 Q920 506 942.5 508.5 Q965 511 987.5 507 Q1010 503 1032.5 499.5 Q1055 496 1077.5 500 Q1100 504 1122.5 507 Q1145 510 1167.5 505.5 Q1190 501 1212.5 498 Q1235 495 1257.5 500 Q1280 505 1302.5 508 Q1325 511 1347.5 507.5 Q1370 504 1395 508 Q1420 512 1430 510.5 L1440 509 L1440 562 L560 562 Z" fill="url(#rgG)"/>
-    <g stroke="#08131a" fill="none" stroke-width="1.4" stroke-linecap="round">
-      <path d="M1108 504 L1113 478 L1118 504"/>
-      <path d="M1109.9 496 H1116.1 M1111.3 487 H1114.7"/>
-      <path d="M1113 478 L1113 471"/>
-    </g>
-  </svg>
-
-  <svg class="track" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="tieG" x1="0" y1="516" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="#a8d8f5" stop-opacity=".25"/>
-        <stop offset=".45" stop-color="#bfe2fa" stop-opacity=".7"/>
-        <stop offset="1" stop-color="#e6f5ff" stop-opacity="1"/>
-      </linearGradient>
-      <linearGradient id="railG" x1="0" y1="516" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="#8fc8ec" stop-opacity="0"/>
-        <stop offset=".3" stop-color="#a8d8f5" stop-opacity=".45"/>
-        <stop offset="1" stop-color="#f2fbff" stop-opacity="1"/>
-      </linearGradient>
-      <radialGradient id="sigG">
-        <stop offset="0" stop-color="#7ff0c8" stop-opacity=".9"/>
-        <stop offset=".35" stop-color="#4fd6a3" stop-opacity=".35"/>
-        <stop offset="1" stop-color="#4fd6a3" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="sigY">
-        <stop offset="0" stop-color="#ffd69a" stop-opacity=".9"/>
-        <stop offset=".35" stop-color="#ffb545" stop-opacity=".32"/>
-        <stop offset="1" stop-color="#ffb545" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <g class="ties">
-      <line x1="957.9" y1="519.4" x2="998.1" y2="519.4" stroke="url(#tieG)" stroke-width="1.0" opacity="0.10"/>
-      <line x1="953.1" y1="527.2" x2="1002.9" y2="527.2" stroke="url(#tieG)" stroke-width="1.1" opacity="0.12"/>
-      <line x1="946.3" y1="538.3" x2="1009.7" y2="538.3" stroke="url(#tieG)" stroke-width="1.2" opacity="0.13"/>
-      <line x1="937.6" y1="552.4" x2="1018.4" y2="552.4" stroke="url(#tieG)" stroke-width="1.4" opacity="0.15"/>
-      <line x1="927.3" y1="569.2" x2="1028.7" y2="569.2" stroke="url(#tieG)" stroke-width="1.6" opacity="0.18"/>
-      <line x1="915.5" y1="588.5" x2="1040.5" y2="588.5" stroke="url(#tieG)" stroke-width="1.8" opacity="0.20"/>
-      <line x1="902.1" y1="610.2" x2="1053.9" y2="610.2" stroke="url(#tieG)" stroke-width="2.0" opacity="0.23"/>
-      <line x1="887.4" y1="634.2" x2="1068.6" y2="634.2" stroke="url(#tieG)" stroke-width="2.3" opacity="0.27"/>
-      <line x1="871.3" y1="660.4" x2="1084.7" y2="660.4" stroke="url(#tieG)" stroke-width="2.6" opacity="0.31"/>
-      <line x1="853.9" y1="688.7" x2="1102.1" y2="688.7" stroke="url(#tieG)" stroke-width="2.9" opacity="0.35"/>
-      <line x1="835.2" y1="719.1" x2="1120.8" y2="719.1" stroke="url(#tieG)" stroke-width="3.2" opacity="0.39"/>
-      <line x1="815.3" y1="751.5" x2="1140.7" y2="751.5" stroke="url(#tieG)" stroke-width="3.6" opacity="0.44"/>
-      <line x1="794.2" y1="785.8" x2="1161.8" y2="785.8" stroke="url(#tieG)" stroke-width="4.0" opacity="0.49"/>
-      <line x1="771.9" y1="822.0" x2="1184.1" y2="822.0" stroke="url(#tieG)" stroke-width="4.3" opacity="0.54"/>
-      <line x1="748.5" y1="860.1" x2="1207.5" y2="860.1" stroke="url(#tieG)" stroke-width="4.8" opacity="0.59"/>
-      <line x1="724.0" y1="900.0" x2="1232.0" y2="900.0" stroke="url(#tieG)" stroke-width="5.2" opacity="0.65"/>
-    </g>
-    <path d="M742.0 900 L975 522" stroke="url(#railG)" stroke-width="4.4" stroke-linecap="round"/>
-    <path d="M1214.0 900 L981 522" stroke="url(#railG)" stroke-width="4.4" stroke-linecap="round"/>
-    <g class="sig sig-a">
-      <circle cx="846" cy="505" r="26" fill="url(#sigG)"/>
-      <circle cx="846" cy="505" r="2.6" fill="#9dfad4"/>
-    </g>
-    <g class="sig sig-b">
-      <circle cx="1112" cy="501" r="26" fill="url(#sigY)"/>
-      <circle cx="1112" cy="501" r="2.6" fill="#ffe3b5"/>
-    </g>
-  </svg>
-
-  <div class="floor"></div>
-  <div class="beam"></div>
+  <div class="art" id="art"></div>
+  <div class="grade"></div>
+  <div class="fog"></div>
   <canvas id="rain"></canvas>
-  <div class="glow" id="glow"></div>
   <div class="grain"></div>
   <div class="vig"></div>
 </div>
@@ -111,28 +41,36 @@
       </svg>
       电力机车模拟器<em>Loco Simulator</em>
     </a>
-    <nav class="topnav">
-      <a href="introduction/">操作说明</a>
-      <a href="settings/">设置</a>
-      <a class="go" href="game/">开始驾驶</a>
-    </nav>
+    <div class="keys" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd>选择</span>
+      <span><kbd>Enter</kbd>确认</span>
+    </div>
   </header>
 
   <section class="hero">
     <div class="kicker">HXD <span>Electric Locomotive</span></div>
-    <h1 class="title">电力机车<span class="thin">模拟器</span></h1>
+    <h1 class="title"><span>电力机车</span><span class="thin">模拟器</span></h1>
+    <div class="subtitle">Locomotive Simulator</div>
     <p class="desc">
       第一人称 3D 驾驶舱，三电平 VVVF 实时音频合成。<br>
       从合上控制电源到对标停车——还原一次真实的出勤。
     </p>
-    <div class="cta">
-      <a class="play" id="playBtn" href="game/">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.6l9.4 5.4L4 13.4z"/></svg>
-        开始驾驶<kbd>Enter</kbd>
+
+    <nav class="menu" id="menu" aria-label="主菜单">
+      <div class="halo" id="halo" aria-hidden="true"><b></b><i></i></div>
+      <a class="mi" href="game/" data-sound="go">
+        <span class="no">01</span><span class="lb">开始驾驶</span><span class="en">Drive</span>
       </a>
-      <a class="ghost" href="introduction/">操作说明</a>
-      <a class="ghost" href="settings/">设置</a>
-    </div>
+      <a class="mi" href="introduction/">
+        <span class="no">02</span><span class="lb">操作说明</span><span class="en">Manual</span>
+      </a>
+      <a class="mi" href="settings/">
+        <span class="no">03</span><span class="lb">设置</span><span class="en">Settings</span>
+      </a>
+      <a class="mi" href="https://apple-pc.github.io/go/" data-external="1">
+        <span class="no">04</span><span class="lb">返回导航首页</span><span class="en">Home</span>
+      </a>
+    </nav>
   </section>
 
   <footer class="spec">
@@ -140,7 +78,7 @@
     <div class="it"><span class="k">变频器策略</span><span class="v">5 套可切换</span></div>
     <div class="it"><span class="k">牵引档位</span><span class="v">0 – 4</span></div>
     <div class="it"><span class="k">环境</span><span class="v">昼 · 昏 · 夜 · 雨</span></div>
-    <div class="it end"><span class="k">Build</span><span class="v">2026.11 · apple-pc</span></div>
+    <div class="it end"><span class="k">Build</span><span class="v">2026.12 · apple-pc</span></div>
   </footer>
 
 </main>
