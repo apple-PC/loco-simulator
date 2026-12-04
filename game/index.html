@@ -30,30 +30,71 @@
   }
 
   /* ---------- 左列 ---------- */
-  #leftcol{position:fixed;left:16px;top:16px;width:248px;z-index:10;
+  #leftcol{position:fixed;left:16px;top:16px;width:262px;z-index:10;
     display:flex;flex-direction:column;gap:10px}
-  #hud{padding:13px 15px 11px}
-  #hud .eyebrow{font-size:10.5px;letter-spacing:.22em;color:var(--dim);
-    text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between}
+
+  /* 微机显示屏：金属外框 + 四角螺钉 + 内嵌屏幕 */
+  #hud{position:relative;padding:14px 15px 12px;border-radius:10px;
+    background:linear-gradient(180deg,#101820 0%,#0a1016 100%);
+    border:1px solid #2b3640;
+    box-shadow:
+      inset 0 0 0 3px #0d141b,
+      inset 0 0 0 4px rgba(120,160,190,.14),
+      0 0 0 1px #000,
+      0 14px 34px rgba(0,0,0,.6)}
+  #hud:before{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;
+    background:
+      radial-gradient(circle at 7px 7px, #7f8b96 0 1.6px, #1b232b 2.2px 3.2px, transparent 3.4px),
+      radial-gradient(circle at calc(100% - 7px) 7px, #7f8b96 0 1.6px, #1b232b 2.2px 3.2px, transparent 3.4px),
+      radial-gradient(circle at 7px calc(100% - 7px), #7f8b96 0 1.6px, #1b232b 2.2px 3.2px, transparent 3.4px),
+      radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #7f8b96 0 1.6px, #1b232b 2.2px 3.2px, transparent 3.4px)}
+  #hud .eyebrow{font-size:10px;letter-spacing:.2em;color:#7d93a8;
+    text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;
+    padding-bottom:7px;border-bottom:1px solid rgba(120,180,220,.16)}
+  #hud .eyebrow span{display:flex;align-items:center;gap:7px}
+  #hud .eyebrow span:before{content:"";width:7px;height:7px;border-radius:50%;background:#3dffa0;
+    box-shadow:0 0 8px #3dffa0;animation:dmiBlink 2.4s ease-in-out infinite}
+  @keyframes dmiBlink{0%,100%{opacity:1}50%{opacity:.35}}
   #hud .eyebrow i{font-style:normal;color:#5f7183;letter-spacing:.08em}
-  #hud .spd{display:flex;align-items:baseline;gap:7px}
-  #hud .spd b{font-size:54px;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-2.5px;
-    color:#fff;text-shadow:0 0 22px rgba(79,214,163,.35)}
-  #hud .spd em{font-style:normal;font-size:12px;color:var(--dim);letter-spacing:.1em}
-  #hud .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.09);margin:11px 0 9px;overflow:hidden}
-  #hud .bar i{display:block;height:100%;width:0%;border-radius:2px;
-    background:linear-gradient(90deg,#4fd6a3,#7fe0c4);transition:width .18s linear}
+
+  #hud .spd{display:flex;align-items:baseline;gap:7px;margin-top:2px}
+  #hud .spd b{font-family:"DIN Alternate","Bahnschrift","SF Mono",ui-monospace,Menlo,monospace;
+    font-size:56px;line-height:.92;font-variant-numeric:tabular-nums;letter-spacing:-1px;
+    color:#eafff6;text-shadow:0 0 20px rgba(79,214,163,.45)}
+  #hud .spd em{font-style:normal;font-size:12px;color:#7d93a8;letter-spacing:.1em}
+
+  /* 分段速度条 */
+  #hud .bar{height:9px;border-radius:2px;background:#0c131a;margin:10px 0 3px;overflow:hidden;
+    border:1px solid rgba(120,180,220,.18);
+    -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px);
+            mask-image:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px)}
+  #hud .bar i{display:block;height:100%;width:0%;
+    background:linear-gradient(90deg,#35c791,#7fe0c4 70%,#ffd479);transition:width .18s linear}
+  #hud .scale{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.06em;
+    color:#56687a;font-variant-numeric:tabular-nums;margin-bottom:8px}
+
   #hud .kv{display:flex;justify-content:space-between;align-items:center;
-    font-size:12.5px;padding:3.5px 0;border-bottom:1px dashed rgba(120,180,220,.13)}
+    font-size:12px;padding:4px 0;border-bottom:1px dashed rgba(120,180,220,.13)}
   #hud .kv:last-of-type{border-bottom:0}
-  #hud .kv span{color:var(--dim);letter-spacing:.05em}
-  #hud .kv b{font-weight:600;font-variant-numeric:tabular-nums}
+  #hud .kv span{color:#7d93a8;letter-spacing:.05em}
+  #hud .kv b{font-weight:600;font-variant-numeric:tabular-nums;color:#d9ecff;
+    font-family:"DIN Alternate","SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em}
+  #hud .kv b#uVvvf{font-size:11px;color:#9ff5d0}
   .g{color:var(--ok)} .a{color:var(--warn)} .r{color:var(--bad)}
-  #hud .lamps{display:flex;gap:5px;margin-top:9px}
-  #hud .lamp{flex:1;text-align:center;font-size:9px;letter-spacing:.02em;color:#5d6d7c;
-    border:1px solid rgba(255,255,255,.07);border-radius:6px;padding:4px 0 3px;
-    background:rgba(255,255,255,.02);transition:.15s}
-  #hud .lamp.on{color:#0a1512;background:var(--ok);border-color:#7ff0c8;box-shadow:0 0 14px rgba(79,214,163,.55)}
+
+  /* 状态指示灯：圆形 LED + 铭牌 */
+  #hud .lamps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;
+    padding-top:9px;border-top:1px solid rgba(120,180,220,.16)}
+  #hud .lamp{display:flex;flex-direction:column;align-items:center;gap:5px;
+    font-size:9.5px;letter-spacing:.04em;color:#6b7f92;
+    padding:5px 0 4px;border-radius:6px;background:rgba(255,255,255,.025);
+    border:1px solid rgba(255,255,255,.06);transition:.18s}
+  #hud .lamp:before{content:"";width:13px;height:13px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#4a5763,#1b2229 70%);
+    border:1px solid #0b1014;box-shadow:inset 0 1px 1px rgba(255,255,255,.12)}
+  #hud .lamp.on{color:#c9ffe9;border-color:rgba(79,214,163,.4);background:rgba(79,214,163,.08)}
+  #hud .lamp.on:before{background:radial-gradient(circle at 35% 30%,#d6fff0,#3dffa0 55%,#17945f 100%);
+    box-shadow:0 0 12px rgba(61,255,160,.75),inset 0 1px 1px rgba(255,255,255,.5)}
 
   /* ---------- 检查单 ---------- */
   #chk{padding:11px 15px 12px}
@@ -97,9 +138,17 @@
   #wx button.on{color:#0a1420;background:linear-gradient(180deg,#9ed0f5,#6fb3e2);font-weight:600}
 
   /* ---------- 底部 ---------- */
-  #hint{position:fixed;left:18px;bottom:58px;font-size:11.5px;color:#7d90a3;letter-spacing:.03em;
-    line-height:1.75;z-index:10;pointer-events:none;text-shadow:0 1px 3px #000}
-  #hint b{color:#a9bccd;font-weight:600}
+  #hint{position:fixed;left:16px;bottom:54px;z-index:10;pointer-events:none;
+    max-width:min(880px,calc(100vw - 32px));
+    padding:9px 14px 9px 12px;border-radius:9px;
+    background:linear-gradient(180deg,rgba(13,19,26,.86),rgba(7,11,16,.86));
+    border:1px solid rgba(120,180,220,.2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px rgba(0,0,0,.5);
+    font-size:11.5px;color:#8296a9;letter-spacing:.03em;line-height:1.9}
+  #hint b{display:inline-block;margin:0 3px 0 0;padding:0 6px;border-radius:4px;
+    font-weight:600;font-size:10.5px;color:#d6e6f5;letter-spacing:.04em;
+    background:rgba(255,255,255,.07);border:1px solid rgba(160,200,230,.26);
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
   #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);
     padding:10px 18px;border-radius:10px;font-size:13px;letter-spacing:.03em;
     background:rgba(12,18,25,.9);border:1px solid rgba(120,180,220,.24);
@@ -177,9 +226,10 @@
 <!-- ================= 左列：HUD + 检查单 ================= -->
 <div id="leftcol">
   <div id="hud" class="glass">
-    <div class="eyebrow"><span>HXD · 电力机车</span><i id="uEnv">白天</i></div>
+    <div class="eyebrow"><span>微机显示屏 · HXD3C</span><i id="uEnv">白天</i></div>
     <div class="spd"><b id="uSpd">0</b><em>km/h</em></div>
     <div class="bar"><i id="uBar"></i></div>
+    <div class="scale"><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
     <div class="kv"><span>牵引档位</span><b id="uNotch">0</b></div>
     <div class="kv"><span>换向手柄</span><b id="uDir">0 位</b></div>
     <div class="kv"><span>空气制动</span><b id="uBrake">运转</b></div>
@@ -1006,15 +1056,20 @@ class VvvfProc extends AudioWorkletProcessor {
     super();
     globalThis.VVVF_DATA = VVVF_DATA;
     this.mod = new VVVF.Modulator('alstom');
-    this.freq = 0; this.accel = 0; this.lastFreq = 0;
+    this.freq = 0; this.accel = 0;
     this.gain = 0; this.targetGain = 0; this.reportTime = 0;
+    // 必须初始化：未初始化时 (s.sample - this.iir) 得到 NaN，
+    // 经一阶滤波后整条输出永久为 NaN（表现为完全无声）
+    this.iir = 0;
     this.port.onmessage = function (e) {
       var d = e.data;
       if (d.type === 'param') {
-        if (d.strategy && d.strategy !== this.mod.name) this.mod = new VVVF.Modulator(d.strategy);
+        if (d.strategy && d.strategy !== this.mod.name && VVVF_DATA.strategies[d.strategy]) {
+          this.mod = new VVVF.Modulator(d.strategy);
+          this.iir = 0;
+        }
         this.freq = d.freq || 0;         // 目标基波频率（仅由速度决定）
         this.accel = d.accel || 12;      // 频率爬升率 Hz/s（由档位决定 → 加速度）
-        this.lastSample = null;
         this.targetGain = d.gain || 0;
       }
     }.bind(this);
@@ -1028,12 +1083,18 @@ class VvvfProc extends AudioWorkletProcessor {
     var next = prev;
     var df = this.freq - prev, maxdf = this.accel * dt;
     if (df > maxdf) next = prev + maxdf; else if (df < -maxdf) next = prev - maxdf;
-    for (var i = 0; i < out.length; i++) {
-      var s = this.mod.step(dt, next);
-      // jar: 线电压 (u-v)/2，经电机漏感一阶滤波得电流（真实啸叫主体）
-      this.iir = (this.iir || 0) + (s.sample - this.iir) * 0.035;
-      var v = s.sample * 0.42 + this.iir * 0.58;
-      out[i] = Math.max(-1, Math.min(1, v * this.gain));
+    if (!isFinite(this.iir)) this.iir = 0;
+    try {
+      for (var i = 0; i < out.length; i++) {
+        var s = this.mod.step(dt, next);
+        var smp = isFinite(s.sample) ? s.sample : 0;   // 单点异常不得污染整条输出
+        // jar: 线电压 (u-v)/2，经电机漏感一阶滤波得电流（真实啸叫主体）
+        this.iir += (smp - this.iir) * 0.035;
+        var v = smp * 0.42 + this.iir * 0.58;
+        out[i] = Math.max(-1, Math.min(1, v * this.gain));
+      }
+    } catch (err) {
+      for (var j = 0; j < out.length; j++) out[j] = 0;   // 单次异常只静音本块，不让处理器崩溃
     }
     // 回传真实调制状态仅供 HUD 调试；任何异常都不能影响音频处理循环
     this.reportTime += dt * out.length;
@@ -1092,10 +1153,12 @@ registerProcessor('vvvf-processor', VvvfProc);
       let next = base;
       const df = vvvfTargetF - base, maxdf = vvvfAccel * dt;
       if (df > maxdf) next = base + maxdf; else if (df < -maxdf) next = base - maxdf;
+      if (!isFinite(iir)) iir = 0;
       for (let i = 0; i < out.length; i++) {
         const s = mod.step(dt, next);
-        iir += (s.sample - iir) * 0.035;
-        out[i] = (s.sample * 0.42 + iir * 0.58) * gain;
+        const smp = isFinite(s.sample) ? s.sample : 0;
+        iir += (smp - iir) * 0.035;
+        out[i] = (smp * 0.42 + iir * 0.58) * gain;
       }
     };
     const g = ctx.createGain(); g.gain.value = 0.40;
@@ -1201,7 +1264,10 @@ registerProcessor('vvvf-processor', VvvfProc);
     beep: beep, horn: horn, mute: mute,
     get vvvfState() { return st.vvvfState; },
     get strategy() { return st.strategy; },
-    setStrategy: function (name) { if (window.VVVF.STRATEGIES[name]) st.strategy = name; },
+    setStrategy: function (name) {
+      var all = window.VVVF_DATA && window.VVVF_DATA.strategies;
+      if (all && all[name]) st.strategy = name;
+    },
     get ready() { return !!ctx; },
     // 调试探针：供自动化测量真实输出电平，不影响游戏逻辑
     get debug() {
@@ -2442,6 +2508,145 @@ panelFrame.updateMatrixWorld(true);
   const seam = std(0x1d2228, 0.7, 0.4);
   box(2.7, 0.012, 0.002, seam, 0, 0.302, 0.001, panelFrame);
   box(2.7, 0.012, 0.002, seam, 0, -0.215, 0.001, panelFrame);
+})();
+
+/* =========================================================
+   10b. 操纵台真实化细节 + 司机室陈设（纯陈设，不参与交互）
+   ========================================================= */
+(function dressCab() {
+  const dark = std(0x15191e, 0.62, 0.35);
+  const trim = std(0xb8c2cb, 0.25, 0.95);
+  const PB = function (w, h, d, m, x, y, z) {
+    const o = box(w, h, d, m, x, y, z, panelFrame);
+    o.castShadow = true; o.receiveShadow = true;
+    return o;
+  };
+
+  /* ---- 仪表遮光罩（真实机车仪表台上方的遮光檐） ---- */
+  PB(0.80, 0.014, 0.105, dark, 0.87, 0.296, 0.052);
+  PB(0.80, 0.046, 0.012, dark, 0.87, 0.274, 0.100);
+  [-1, 1].forEach(function (s) { PB(0.012, 0.062, 0.105, dark, 0.87 + s * 0.40, 0.266, 0.052); });
+
+  /* ---- 面板分区竖缝 + 螺钉 ---- */
+  [-0.28, 0.38].forEach(function (x) { PB(0.006, 0.60, 0.002, dark, x, 0, 0.001); });
+  [[-1.34, 0.285], [1.34, 0.285], [-1.34, -0.285], [1.34, -0.285],
+   [-0.68, 0.285], [0.68, 0.285], [0, -0.285]].forEach(function (p) {
+    const sc = cyl(0.007, 0.007, 0.006, 10, trim, p[0], p[1], 0.003, panelFrame);
+    sc.rotation.x = PI / 2;
+  });
+
+  /* ---- 紧急制动警示条 ---- */
+  (function () {
+    const c = newCanvas(256, 40), g = c.getContext('2d');
+    g.fillStyle = '#e8b422'; g.fillRect(0, 0, 256, 40);
+    g.fillStyle = '#14171a';
+    for (let i = -2; i < 10; i++) {
+      g.beginPath();
+      g.moveTo(i * 32, 40); g.lineTo(i * 32 + 16, 40);
+      g.lineTo(i * 32 + 40, 0); g.lineTo(i * 32 + 24, 0);
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = '#e8b422'; g.fillRect(54, 6, 148, 28);
+    g.fillStyle = '#14171a'; g.font = 'bold 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('紧急制动', 128, 21);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.036),
+      new THREE.MeshStandardMaterial({ map: tex(c), roughness: 0.6 }));
+    p.position.set(0.18, 0.290, 0.002);
+    panelFrame.add(p);
+  })();
+
+  /* ---- 面板分区标牌 ---- */
+  makePlate(-0.82, 0.286, 0.34, 0.026, '控制 · 信号', '#8fa3b5');
+  makePlate(0.87, -0.012, 0.34, 0.026, '仪表 · 电台', '#8fa3b5');
+
+  /* ---- 司机室陈设 ---- */
+  const FL = 0.55, X = 1.55;
+  const SB = function (w, h, d, m, x, y, z) {
+    const o = box(w, h, d, m, x, y, z);
+    o.castShadow = true; o.receiveShadow = true;
+    return o;
+  };
+
+  // 副司机座椅
+  (function () {
+    const seatMat = std(0x2c3a4a, 0.92, 0.04);
+    const g = new THREE.Group();
+    box(0.52, 0.10, 0.5, seatMat, 0, 0.42, 0, g);
+    box(0.52, 0.62, 0.11, seatMat, 0, 0.78, 0.22, g);
+    box(0.4, 0.12, 0.1, seatMat, 0, 1.02, 0.2, g);
+    cyl(0.09, 0.13, 0.34, 12, std(0x5a636c, 0.5, 0.8), 0, 0.2, 0, g);
+    g.position.set(0.98, FL, 0.98);
+    scene.add(g);
+  })();
+
+  // 脚踏板（警惕踏板位）
+  const pedal = SB(0.42, 0.03, 0.26, std(0x2a3036, 0.7, 0.5), 0, FL + 0.05, -1.02);
+  pedal.rotation.x = -0.35;
+  SB(0.44, 0.02, 0.30, std(0x1b2025, 0.85, 0.2), 0, FL + 0.012, -1.0);
+
+  // 后墙：配电箱 + 灭火器 + 应急灯
+  SB(0.62, 0.86, 0.14, std(0x8e979f, 0.6, 0.45), -0.72, FL + 1.28, 1.30);
+  SB(0.03, 0.16, 0.03, trim, -0.48, FL + 1.28, 1.22);
+  (function () {
+    const c = newCanvas(256, 96), g = c.getContext('2d');
+    g.fillStyle = '#e8b422'; g.fillRect(0, 0, 256, 96);
+    g.fillStyle = '#14171a'; g.font = 'bold 40px "PingFang SC",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('⚡ 高压危险', 128, 50);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.11),
+      new THREE.MeshStandardMaterial({ map: tex(c), roughness: 0.6 }));
+    p.position.set(-0.72, FL + 1.45, 1.228);
+    p.rotation.y = PI;
+    scene.add(p);
+  })();
+  const ext = cyl(0.075, 0.075, 0.46, 16, std(0xb3261f, 0.4, 0.3), 0.95, FL + 0.36, 1.24);
+  ext.castShadow = true;
+  cyl(0.03, 0.04, 0.09, 12, std(0x1c2024, 0.5, 0.6), 0.95, FL + 0.63, 1.24);
+  cyl(0.012, 0.012, 0.34, 8, std(0x15181b, 0.8, 0.1), 0.86, FL + 0.44, 1.20);
+  SB(0.12, 0.16, 0.10, std(0xd8dde2, 0.7, 0.2), 1.28, FL + 1.72, 1.28);   // 应急灯
+  const emg = new THREE.Mesh(new THREE.PlaneGeometry(0.10, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0xfff2c8, emissive: 0xffe9a8, emissiveIntensity: 0.5, roughness: 0.4 }));
+  emg.position.set(1.28, FL + 1.72, 1.228);
+  emg.rotation.y = PI;
+  scene.add(emg);
+
+  // 左侧墙：司机室按钮盒（陈设）
+  SB(0.10, 0.34, 0.56, std(0x2f363d, 0.5, 0.6), -X + 0.06, FL + 1.18, -1.30);
+  (function () {
+    const c = newCanvas(256, 160), g = c.getContext('2d');
+    g.fillStyle = '#20262c'; g.fillRect(0, 0, 256, 160);
+    g.fillStyle = '#c9d6e2'; g.font = 'bold 22px "PingFang SC",sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    ['司机室照明', '头灯', '标志灯', '撒砂'].forEach(function (t, i) {
+      g.fillText(t, 86, 26 + i * 36);
+      g.fillStyle = '#0e1216'; g.beginPath(); g.arc(46, 26 + i * 36, 13, 0, PI * 2); g.fill();
+      g.fillStyle = '#39434d'; g.beginPath(); g.arc(46, 26 + i * 36, 8, 0, PI * 2); g.fill();
+      g.fillStyle = '#c9d6e2';
+    });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.31),
+      new THREE.MeshStandardMaterial({ map: tex(c), roughness: 0.55, metalness: 0.2 }));
+    p.position.set(-X + 0.115, FL + 1.18, -1.30);
+    p.rotation.y = PI / 2;
+    scene.add(p);
+  })();
+
+  // 右侧墙：文件架 + 时刻表
+  SB(0.06, 0.26, 0.34, std(0x3a424b, 0.6, 0.4), X - 0.04, FL + 1.30, -1.20);
+  (function () {
+    const c = newCanvas(256, 320), g = c.getContext('2d');
+    g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 256, 320);
+    g.fillStyle = '#1b2a3a'; g.font = 'bold 24px "PingFang SC",sans-serif'; g.textAlign = 'center';
+    g.fillText('列车时刻表', 128, 34);
+    g.strokeStyle = 'rgba(30,50,70,.4)'; g.lineWidth = 1;
+    for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(18, 60 + i * 21); g.lineTo(238, 60 + i * 21); g.stroke(); }
+    g.beginPath(); g.moveTo(96, 54); g.lineTo(96, 312); g.stroke();
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.28),
+      new THREE.MeshStandardMaterial({ map: tex(c), roughness: 0.9 }));
+    p.position.set(X - 0.075, FL + 1.30, -1.20);
+    p.rotation.y = -PI / 2;
+    scene.add(p);
+  })();
 })();
 
 /* =========================================================
