@@ -193,6 +193,47 @@
   #radio .rbtns button.ghost{margin-left:auto;opacity:.75}
   #radio .rbtns button:disabled{opacity:.35;cursor:not-allowed}
 
+  /* ---------- TCMS 逆变器监视屏（点击 3D 显示屏 / V 键打开） ---------- */
+  #hud .kvbtn{width:100%;display:flex;justify-content:space-between;align-items:center;
+    appearance:none;border:1px solid rgba(120,180,220,.2);border-radius:6px;
+    background:rgba(79,214,163,.05);color:inherit;font:inherit;cursor:pointer;
+    padding:4px 7px;margin-top:2px;transition:.15s}
+  #hud .kvbtn:hover{border-color:rgba(79,214,163,.55);background:rgba(79,214,163,.12)}
+  #hud .kvbtn span{color:#8fb7cc;letter-spacing:.02em}
+  #hud .kvbtn b{color:#7fe6ff}
+  #mon{position:fixed;left:50%;top:50%;z-index:30;width:min(720px,92vw);
+    transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;
+    background:linear-gradient(180deg,#0d1a24,#070d13);border:1px solid rgba(110,190,225,.32);
+    border-radius:12px;box-shadow:0 26px 70px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.07);
+    font-family:"PingFang SC","Microsoft YaHei",Menlo,sans-serif;overflow:hidden}
+  #mon.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  #mon .mhead{display:flex;justify-content:space-between;align-items:center;
+    background:#0d2233;border-bottom:1px solid rgba(110,190,225,.25);
+    padding:9px 14px;color:#bfe6ff;font-size:12px;letter-spacing:.12em}
+  #mon .mhead strong{color:#3dffa0;font-size:12px;margin-right:10px}
+  #mon .mhead button{appearance:none;border:1px solid #33414e;background:transparent;color:#9fb3c6;
+    width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:14px;line-height:1;padding:0}
+  #mon .mhead button:hover{color:#fff;border-color:#4fd6a3}
+  #mon .mbody{padding:14px 16px 12px}
+  #mon #mWave{display:block;width:100%;height:170px;background:#03080d;
+    border:1px solid rgba(110,190,225,.18);border-radius:6px}
+  #mon .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  #mon .mgrid div{background:rgba(255,255,255,.03);border:1px solid rgba(120,180,220,.13);
+    border-radius:6px;padding:7px 10px}
+  #mon .mgrid span{display:block;font-size:10px;color:#6f8ba0;letter-spacing:.08em}
+  #mon .mgrid b{display:block;font:600 18px Menlo,monospace;color:#eafff6;margin-top:2px}
+  #mon .mgrid b.hi{color:#3dffa0}
+  #mon .mstrat{display:flex;align-items:center;gap:10px;margin-top:12px;
+    padding-top:10px;border-top:1px solid rgba(120,180,220,.14)}
+  #mon .mstrat>span{font-size:11px;color:#6f8ba0;letter-spacing:.08em;white-space:nowrap}
+  #mon .mstrat .mb{display:flex;flex-wrap:wrap;gap:6px}
+  #mon .mstrat button{appearance:none;border:1px solid #33414e;background:#101820;
+    color:#9fb3c6;font:inherit;font-size:11px;padding:5px 10px;border-radius:5px;cursor:pointer}
+  #mon .mstrat button.on{border-color:#3dffa0;color:#d8fff2;background:rgba(61,255,160,.12)}
+  #mon .mfoot{margin-top:10px;font-size:10.5px;color:#5b7184;letter-spacing:.04em;text-align:right}
+  @media (max-width:700px){#mon .mgrid{grid-template-columns:repeat(2,1fr)}#mon #mWave{height:120px}}
+
   #fatal{position:fixed;inset:0;display:none;place-items:center;background:#080b0f;
     font-size:14px;color:#ffb0ab;text-align:center;padding:40px;z-index:99}
   @media (max-width:700px){
@@ -238,7 +279,7 @@
     <div class="kv"><span>空气制动</span><b id="uBrake">运转</b></div>
     <div class="kv"><span>列车管 / 制动缸</span><b id="uPress">500 / 0</b></div>
     <div class="kv"><span>下一站</span><b id="uSta">—</b></div>
-    <div class="kv"><span>VVVF</span><b id="uVvvf">—</b></div>
+    <button class="kv kvbtn" id="uVvvfBtn" title="打开逆变器监视屏（V）"><span>VVVF · 点击监视</span><b id="uVvvf">—</b></button>
     <div class="lamps">
       <div class="lamp" id="lPower">电源</div>
       <div class="lamp" id="lAux">辅助</div>
@@ -277,8 +318,8 @@
 </div>
 
 <div id="hint">
-  <b>左键</b> 按按钮 &nbsp;·&nbsp; <b>按住手柄上下拖动</b> 换档（松手吸附档位）&nbsp;·&nbsp; <b>点击电台</b> 联系调度<br>
-  <b>供电室</b>：1# 高压柜内合「辅助 / 主断」刀开关 · 驾驶室按「受电弓」&nbsp;·&nbsp; <b>键盘</b>：↑↓ 档位 ←→ 换向 空格 紧急 B 制动 H 鸣笛 C 检查单 1/2/3 视角
+  <b>左键</b> 按按钮 &nbsp;·&nbsp; <b>点击 TCMS 屏</b> 打开逆变器监视 &nbsp;·&nbsp; <b>点击八灯屏</b> 灯检 &nbsp;·&nbsp; <b>点击电台</b> 联系调度<br>
+  <b>供电室</b>：1# 高压柜内合「辅助 / 主断」刀开关 · 驾驶室按「受电弓」&nbsp;·&nbsp; <b>键盘</b>：↑↓ 档位 ←→ 换向 空格 紧急 B 制动 H 鸣笛 V 监视 C 检查单 1/2/3 视角
 </div>
 <div id="toast"></div>
 
@@ -297,6 +338,37 @@
     <button data-r="sw0">道岔 1# 定位</button>
     <button data-r="sw1">道岔 1# 反位</button>
     <button class="ghost" data-r="close">挂断</button>
+  </div>
+</div>
+
+<!-- ================= TCMS 逆变器监视屏 ================= -->
+<div id="mon">
+  <div class="mhead">
+    <span>TCMS · 逆变器监视 / VVVF MONITOR</span>
+    <span><strong id="mMode">ASYNC</strong><button id="monClose" title="关闭（V）">×</button></span>
+  </div>
+  <div class="mbody">
+    <canvas id="mWave" width="640" height="170"></canvas>
+    <div class="mgrid">
+      <div><span>指令频率</span><b id="mFreq">0.0 Hz</b></div>
+      <div><span>实际频率</span><b id="mReal">0.0 Hz</b></div>
+      <div><span>指令调制</span><b id="mPulse" class="hi">ASYNC</b></div>
+      <div><span>实际调制</span><b id="mRealMode">ASYNC</b></div>
+      <div><span>脉冲数</span><b id="mCnt">1</b></div>
+      <div><span>速度</span><b id="mSpd">0 km/h</b></div>
+      <div><span>牵引档位</span><b id="mNotch">0</b></div>
+      <div><span>逆变器</span><b id="mState">待机</b></div>
+    </div>
+    <div class="mstrat">
+      <span>控制策略</span>
+      <div class="mb" id="mStrats">
+        <button data-s="alstom">ALSTOM</button>
+        <button data-s="siemens">SIEMENS</button>
+        <button data-s="toyodenki">TOYODENKI</button>
+        <button data-s="tn27">TN27</button>
+      </div>
+    </div>
+    <div class="mfoot">指令频率 = 2 + 速度 × 3.0 Hz；点击操纵台 TCMS 屏或按 V 开关</div>
   </div>
 </div>
 
@@ -972,6 +1044,9 @@ const AUD = (function () {
   let muted = false;
   const st = { notch: 0, speed: 0, aux: false, strategy: 'alstom', vvvfState: null };
   let vvvfTargetF = 0, vvvfAccel = 12;
+  // 主线程独立推算实际频率：音频线程回传可能滞后（上下文挂起 / 无手势），
+  // 屏幕读数不能因此长期停在 0，否则看起来像黑屏/无效。
+  let localF = 0, localT = 0;
   // 主音量：此前整体电平过低（牵引 RMS≈0.012，约 -38dBFS，几乎听不见），
   // 这里改用感知曲线并提高基准；静音统一由 M 键负责，音量 0 也保留可闻下限。
   let baseGain = 0.857; // 设置页 volume=70
@@ -1193,15 +1268,24 @@ registerProcessor('vvvf-processor', VvvfProc);
     if (!ctx) return;
     const t = ctx.currentTime;
     st.notch = notch; st.speed = Math.abs(speed); st.aux = aux;
-    // 【忠实映射】音高只由速度决定；档位只决定频率爬升率（=加速度）。
-    // 真实 VVVF：同一速度下无论几档，逆变器输出基频相同（转子转速决定），
-    // 档位改变的是牵引电流/加速度，绝不能让高档直接抬高基频造成"越高级越尖叫"。
-    const freq = Math.min(115, 2 + st.speed * 1.35);      // 音高 ← 速度
-    const accel = 6 + notch * 9;                          // 加速度 ← 档位 (Hz/s)
+    // 【忠实映射】基频由速度决定（异步机同步转速 n=60f/p，经齿轮传动与轮径折算）。
+    // HXD3C 最高速 36 m/s(129.6 km/h) 时逆变器输出约 110 Hz，覆盖 alstom 表
+    // 108 Hz 顶档同步区；原 1.35 系数在最高速仅 50.6 Hz，低频段长期停在 ASYNC，
+    // 异步→同步切换遥不可及，屏幕状态也几乎不变。
+    // 档位只决定频率爬升率（=加速度），不改变同一速度下的基频。
+    const freq = Math.min(115, 2 + st.speed * 3.0);       // 音高 ← 速度（3.0 Hz/(m/s)）
+    const accel = 12 + notch * 16;                        // 加速度 ← 档位 (Hz/s)
     const amp = 0.62 + Math.min(0.3, st.speed * 0.002);
     const active = notch > 0 && S.breaker && S.aux;
     const ampGain = active ? 0.5 : (S.v > 1 ? 0.14 : 0);
     vvvfTargetF = freq; vvvfAccel = accel;
+    const nowMs = performance.now();
+    let ldt = localT ? (nowMs - localT) / 1000 : 0.016;
+    if (!(ldt > 0)) ldt = 0.016;
+    if (ldt > 0.1) ldt = 0.1;
+    localT = nowMs;
+    const dfLocal = freq - localF, stepLocal = accel * ldt;
+    localF += Math.abs(dfLocal) <= stepLocal ? dfLocal : Math.sign(dfLocal) * stepLocal;
     if (vvvfWorkletReady && vvvfNode) {
       vvvfNode.port.postMessage({ type: 'param', strategy: st.strategy, freq: freq, accel: accel, gain: ampGain });
     } else if (vvvfFallback) {
@@ -1268,6 +1352,19 @@ registerProcessor('vvvf-processor', VvvfProc);
     init: init, update: update, clack: clack, exhaust: exhaust, pantoAir: pantoAir,
     beep: beep, horn: horn, mute: mute,
     get vvvfState() { return st.vvvfState; },
+    get workletState() { return st.workletState || null; },
+    get realFreq() { return localF; },
+    get fallbackState() {
+      if (!vvvfFallback) return null;
+      try {
+        const d = vvvfFallback.mod.domain;
+        return {
+          f: d.getBaseWaveFrequency(), cf: d.controlFrequency,
+          mode: (d.es && d.es.pulseType) || 'NONE',
+          count: (d.es && d.es.pulseMode) ? d.es.pulseMode.pulseCount : 0
+        };
+      } catch (e) { return null; }
+    },
     get strategy() { return st.strategy; },
     setStrategy: function (name) {
       var all = window.VVVF_DATA && window.VVVF_DATA.strategies;
@@ -3765,6 +3862,7 @@ const ACT = {
    布置原则为「左手空气制动，右手牵引与电制动」。
    ========================================================= */
 let TCMS = null, LAMP8 = null;
+let lampTestUntil = 0;   // 八灯显示器「灯检」：点击后全灯点亮 1.4 秒
 
 function makeTcms(x, y) {
   const g = new THREE.Group();
@@ -3799,8 +3897,12 @@ function makeTcms(x, y) {
   }
   makePlate(0, 0.200, 0.22, 0.024, '微机显示屏 TCMS', '#93a8ba', g);
 
+  // 触摸屏交互：点击 3D 屏幕打开 VVVF 监视页（真实 TCMS 为触摸屏）
+  g.userData.act = function () { setMon(true); AUD.clack(); };
+  clickables.push(g);
+
   panelFrame.add(g);
-  return { canvas: cv, ctx: cv.getContext('2d'), tex: t };
+  return { canvas: cv, ctx: cv.getContext('2d'), tex: t, group: g };
 }
 
 function drawTcms() {
@@ -3821,6 +3923,10 @@ function drawTcms() {
   g.textAlign = 'right'; g.fillStyle = '#9fb6c9';
   g.fillText(now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + '  ' +
              p2(now.getHours()) + ':' + p2(now.getMinutes()) + ':' + p2(now.getSeconds()), W - 12, 16);
+
+  // 触摸屏软键提示
+  g.textAlign = 'right'; g.fillStyle = '#4fd6a3'; g.font = '12px "PingFang SC",sans-serif';
+  g.fillText('▶ 点击屏幕 · VVVF 监视', W - 14, 44);
 
   // 左：速度
   g.textAlign = 'left';
@@ -3924,8 +4030,15 @@ function makeLamp8(x, y, w) {
     new THREE.MeshStandardMaterial({ map: t, roughness: 0.35, metalness: 0.05, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.8 }));
   face.position.z = 0.025;
   g.add(face);
+  // 点击八灯显示器执行「灯检」，短时间全部点亮，便于确认灯泡状态
+  g.userData.act = function () {
+    lampTestUntil = performance.now() + 1400;
+    drawLamp8();
+    AUD.beep(920, 0.09, 0.06);
+  };
+  clickables.push(g);
   panelFrame.add(g);
-  return { canvas: cv, ctx: cv.getContext('2d'), tex: t };
+  return { canvas: cv, ctx: cv.getContext('2d'), tex: t, group: g };
 }
 
 const LAMP8_DEF = [
@@ -3944,8 +4057,9 @@ function drawLamp8() {
   const g = LAMP8.ctx, W = 512, H = 96;
   g.fillStyle = '#0a0e12'; g.fillRect(0, 0, W, H);
   const cw = W / LAMP8_DEF.length;
+  const testing = lampTestUntil > performance.now();
   LAMP8_DEF.forEach(function (d, i) {
-    const on = d[1]();
+    const on = testing || d[1]();
     const cx = cw * i + cw / 2, cy = 34;
     g.beginPath(); g.arc(cx, cy, 20, 0, PI * 2);
     g.fillStyle = '#11161b'; g.fill();
@@ -4205,6 +4319,96 @@ document.querySelectorAll('#radio [data-r]').forEach(function (b) {
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeRadio();
 });
+
+/* =========================================================
+   18b. TCMS 逆变器监视屏（点击 3D 显示屏 / HUD 行 / V 键）
+   ========================================================= */
+const monEl = document.getElementById('mon');
+const mWave = document.getElementById('mWave');
+const mCtx = mWave.getContext('2d');
+let monOpen = false;
+
+function setMon(v) {
+  monOpen = !!v;
+  monEl.classList.toggle('on', monOpen);
+  if (monOpen) drawMonitor();
+}
+function toggleMon() { setMon(!monOpen); }
+
+document.getElementById('monClose').addEventListener('click', function () { setMon(false); });
+document.getElementById('uVvvfBtn').addEventListener('click', function () { setMon(true); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && monOpen) { setMon(false); return; }
+  if ((e.key === 'v' || e.key === 'V') && !e.repeat) toggleMon();
+});
+document.querySelectorAll('#mStrats button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    AUD.setStrategy(b.dataset.s);
+    try {
+      const cfg = JSON.parse(localStorage.getItem('loco-sim-settings') || '{}');
+      cfg.vvvfStrategy = b.dataset.s;
+      localStorage.setItem('loco-sim-settings', JSON.stringify(cfg));
+    } catch (e) {}
+    drawMonitor();
+  });
+});
+
+function drawMonitor() {
+  if (!monOpen) return;
+  const cmd = AUD.vvvfState || { f: 0, mode: 'ASYNC', count: 1 };
+  const real = AUD.workletState || AUD.fallbackState || cmd;
+  const f = Number(cmd.f) || 0;
+  const rf = Number(AUD.realFreq) || 0;
+  const mode = String(cmd.mode || 'ASYNC').replace(/^L3-/, '');
+  const realMode = String((Number(real.f) > 1 && real.mode) ? real.mode : mode).replace(/^L3-/, '');
+  const pulses = mode === 'ASYNC' ? 18 : Math.max(1, Math.min(12, Number(cmd.count) || 1));
+  const setTxt = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('mFreq', f.toFixed(1) + ' Hz');
+  setTxt('mReal', rf.toFixed(1) + ' Hz');
+  setTxt('mPulse', mode);
+  setTxt('mRealMode', realMode);
+  setTxt('mCnt', String(pulses));
+  setTxt('mSpd', Math.round(Math.abs(S.v) * 3.6) + ' km/h');
+  setTxt('mNotch', String(S.notch));
+  setTxt('mState', (S.notch > 0 && S.breaker && S.aux && S.brake === 0) ? '牵引中' : (S.v > 0.5 ? '惰行' : '待机'));
+  setTxt('mMode', mode);
+  document.querySelectorAll('#mStrats button').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.s === AUD.strategy);
+  });
+
+  const g = mCtx, W = mWave.width, H = mWave.height, mid = H / 2;
+  g.fillStyle = '#03080d'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(110,190,225,.10)'; g.lineWidth = 1;
+  for (let x = 0; x <= W; x += 40) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+  for (let y = 0; y <= H; y += 30) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+  g.strokeStyle = 'rgba(110,190,225,.35)';
+  g.beginPath(); g.moveTo(0, mid + .5); g.lineTo(W, mid + .5); g.stroke();
+
+  // 正弦参考波（三相基波，周期数随指令频率变化）
+  const cycles = Math.max(1, Math.min(6, f / 18));
+  g.strokeStyle = '#4f9fd6'; g.lineWidth = 1.6; g.beginPath();
+  for (let i = 0; i <= 320; i++) {
+    const t = i / 320, y = mid - Math.sin(t * PI * 2 * cycles) * (H * 0.34);
+    if (i === 0) g.moveTo(0, y); else g.lineTo(t * W, y);
+  }
+  g.stroke();
+
+  // 逆变器输出（按实际调制方式给出脉冲数，SYNC 为单脉冲方波）
+  g.strokeStyle = mode === 'SYNC' ? '#3dffa0' : (mode === 'ASYNC' ? '#7fd8ff' : '#ffd479');
+  g.lineWidth = 2; g.beginPath();
+  const steps = pulses * 2 * cycles;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, v = Math.sin(t * PI * 2 * cycles) >= 0 ? 1 : -1;
+    const y = mid - v * (H * 0.29);
+    if (i === 0) g.moveTo(0, y); else { g.lineTo(t * W, g.__py); g.lineTo(t * W, y); }
+    g.__py = y;
+  }
+  g.stroke();
+  g.fillStyle = '#6f8ba0'; g.font = '11px Menlo,monospace'; g.textAlign = 'left';
+  g.fillText('U相 PWM 输出 / 正弦基波', 10, 16);
+  g.textAlign = 'right';
+  g.fillText('2 + v × 3.0 Hz', W - 10, 16);
+}
 
 /* =========================================================
    19. 视角
@@ -4672,6 +4876,7 @@ function updateUI() {
 
   drawTcms();
   drawLamp8();
+  if (monOpen) drawMonitor();
 
   const m = stationMark();
   const off = m - S.dist;
@@ -4760,7 +4965,9 @@ window.__LOCO = {
   scene: scene, curveGroup: curveGroup, setView: setView, AUD: AUD,
   camera: camera, renderer: renderer, VIEWS: VIEWS,
   get TCMS() { return TCMS; }, get LAMP8() { return LAMP8; },
-  drawTcms: drawTcms, drawLamp8: drawLamp8, applyLamps: applyLamps
+  drawTcms: drawTcms, drawLamp8: drawLamp8, applyLamps: applyLamps,
+  setMon: setMon, toggleMon: toggleMon, drawMonitor: drawMonitor,
+  lampTest: function () { lampTestUntil = performance.now() + 1400; drawLamp8(); }
 };
 scene.updateMatrixWorld(true);
 ilUpdate(0);
