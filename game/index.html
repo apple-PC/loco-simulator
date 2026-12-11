@@ -323,7 +323,7 @@
 </div>
 
 <div id="hint">
-  <b>左键</b> 按按钮 &nbsp;·&nbsp; <b>点击 TCMS 屏</b> 打开逆变器监视 &nbsp;·&nbsp; <b>点击八灯屏</b> 灯检 &nbsp;·&nbsp; <b>点击电台</b> 联系调度<br>
+  <b>左键</b> 按按钮 &nbsp;·&nbsp; <b>点击 TCMS 屏</b> 打开逆变器监视 &nbsp;·&nbsp; <b>点击八灯屏</b> 灯检 &nbsp;·&nbsp; <b>点击电台</b> 监听调度频道<br>
   <b>供电室</b>：1# 高压柜内合「辅助 / 主断」刀开关 · 驾驶室按「受电弓」&nbsp;·&nbsp; <b>键盘</b>：↑↓ 档位 ←→ 换向 空格 紧急 B 制动 H 鸣笛 V 监视 C 检查单 1/2/3 视角
 </div>
 <div id="toast"></div>
@@ -338,10 +338,6 @@
     <div class="sys">— 电台已上电，等待操作 —</div>
   </div>
   <div class="rbtns">
-    <button class="pri" data-r="call">呼叫调度</button>
-    <button data-r="route">请求进路</button>
-    <button data-r="sw0">道岔 1# 定位</button>
-    <button data-r="sw1">道岔 1# 反位</button>
     <button class="ghost" data-r="close">挂断</button>
   </div>
 </div>
@@ -1379,6 +1375,19 @@ registerProcessor('vvvf-processor', VvvfProc);
       if (all && all[name]) st.strategy = name;
     },
     get ready() { return !!ctx; },
+    // 音频可视化：取主输出的时域波形（0~255，128 为静音基线）。
+    // 与 debug 探针共用同一个 AnalyserNode，不影响游戏逻辑。
+    getWaveData: function () {
+      if (!ctx || ctx.state !== 'running') return null;
+      if (!st._an) {
+        st._an = ctx.createAnalyser();
+        st._an.fftSize = 2048;
+        (limiter || master).connect(st._an);
+      }
+      if (!st._waveBuf) st._waveBuf = new Uint8Array(st._an.fftSize);
+      st._an.getByteTimeDomainData(st._waveBuf);
+      return st._waveBuf;
+    },
     // 调试探针：供自动化测量真实输出电平，不影响游戏逻辑
     get debug() {
       if (!ctx) return { ready: false };
@@ -4015,6 +4024,14 @@ function drawTcms() {
     g.fillText(f[0], fx + 12, fy);
   });
 
+  // VVVF 输出波形条（wave 音频可视化，与监视屏同源）
+  g.fillStyle = '#06131c'; g.fillRect(0, 226, W, 26);
+  g.strokeStyle = 'rgba(110,190,225,.15)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, 226.5); g.lineTo(W, 226.5); g.stroke();
+  drawAvWave(g, W, H, 0, 226, W, 26, 'tcms', { amp: 0.42, follow: 0.3 });
+  g.fillStyle = '#4f6b80'; g.font = '10px Menlo,monospace'; g.textAlign = 'left';
+  g.fillText('VVVF WAVE', 8, 240);
+
   // 底部信息
   g.fillStyle = '#0d2233'; g.fillRect(0, H - 34, W, 34);
   g.textAlign = 'left'; g.font = '15px "PingFang SC",sans-serif';
@@ -4289,59 +4306,17 @@ function openRadio() {
   radioEl.classList.add('on');
   rWave.textContent = '通道已连接';
   if (!radioCalled) {
-    rLine('sys', '— 手持台已取下，按下「呼叫调度」 —');
+    rLine('sys', '— 手持台已取下，监听调度频道 —');
   }
 }
 function closeRadio() {
   radioEl.classList.remove('on');
   rWave.textContent = '待机';
 }
-function stamp() {
-  const d = new Date();
-  const p = function (n) { return (n < 10 ? '0' : '') + n; };
-  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-}
 
 document.querySelectorAll('#radio [data-r]').forEach(function (b) {
   b.addEventListener('click', function () {
-    const r = b.dataset.r;
-    if (r === 'close') { closeRadio(); return; }
-    if (r === 'call') {
-      radioCalled = true;
-      rLine('sys', '[' + stamp() + '] 正在呼叫调度所…');
-      setTimeout(function () {
-        rLine('dis', '调度：' + 'HXD 司机，调度呼叫，请回答。');
-      }, 700);
-      setTimeout(function () {
-        rLine('me', '司机：' + '收到，机车状态正常，请指示。');
-      }, 1500);
-      setTimeout(function () {
-        rLine('dis', '调度：' + '前方清河站，' + (S.switchPos === 1 ? '进侧线停车，注意站台对标。' : '正线通过，注意信号。'));
-      }, 2300);
-      return;
-    }
-    if (r === 'route') {
-      const side = S.switchPos === 1;
-      rLine('me', '司机：' + '请求' + (side ? '侧线' : '正线') + '进路。');
-      setTimeout(function () {
-        if (ilRequestRoute(side)) {
-          rLine('dis', '调度：' + (side ? '进路已排至侧线，道岔 1# 反位，准许进站停车，注意限速 45。' : '正线进路已排，道岔 1# 定位，信号开放，准许通过。'));
-        } else {
-          rLine('dis', '调度：' + '进路不能排定，检查道岔位置与区间占用。');
-        }
-      }, 900);
-      return;
-    }
-    if (r === 'sw0' || r === 'sw1') {
-      const target = r === 'sw1' ? 1 : 0;
-      if (ilCommandSwitch(target)) {
-        rLine('me', '司机：' + '扳动道岔 1# 至' + (target ? '反位' : '定位') + '。');
-        setTimeout(function () {
-          rLine('dis', '调度：' + '道岔 1# 转换命令已接受，确认进路空闲后转换。');
-        }, 900);
-      }
-      syncAll();
-    }
+    if (b.dataset.r === 'close') closeRadio();
   });
 });
 
@@ -4382,6 +4357,106 @@ document.querySelectorAll('#mStrats button').forEach(function (b) {
   });
 });
 
+/* =========================================================
+   Wave 音频可视化（移植自 apple-PC/audio-visualizer 的 drawWave）
+   核心：时域数据 + 峰值锚点跟随 + 三层发光描边 + 极光渐变。
+   数据源：AUD.getWaveData() 真实主输出；未出声时按 VVVF 频率合成，
+   保证屏幕始终"活着"（不会再出现静止假象）。
+   ========================================================= */
+const AV_STOPS = ['#22d3ee', '#4f9fd6', '#a855f7'];   // audio-visualizer「极光」主题
+const AV_ANCHOR = { mon: -1, tcms: -1 };
+let _waveBuf = null;
+
+// 无真实音频时，按当前 VVVF 频率/档位合成时域波形（0~255，128 静音基线）
+function synthWave(out, t) {
+  const f = Math.max(0, Number(AUD.realFreq) || 0);
+  const active = S.notch > 0 && S.breaker && S.aux;
+  const amp = active ? Math.min(0.86, 0.16 + f / 150 + Math.min(0.2, S.notch * 0.04)) : 0.012;
+  const cycles = Math.max(1, f / 6);
+  for (let i = 0; i < out.length; i++) {
+    const x = i / out.length;
+    // 基波 + 少量三次谐波 + 轻微抖动，模拟逆变器输出质感
+    let v = Math.sin(x * PI * 2 * cycles + t * 2.2);
+    v += 0.22 * Math.sin(x * PI * 2 * cycles * 3 - t * 1.4);
+    out[i] = 128 + v * amp * 118;
+  }
+  return out;
+}
+
+function getWaveSource(key) {
+  const real = AUD.getWaveData();
+  if (real) return real;
+  const n = 2048;
+  if (!_waveBuf || _waveBuf.length !== n) _waveBuf = new Uint8Array(n);
+  return synthWave(_waveBuf, performance.now() / 1000);
+}
+
+// 在画布 ctx 的 [x,y,w,h] 区域画 wave。anchorKey 用于各屏独立的峰值跟随状态。
+function drawAvWave(ctx2d, W, H, x, y, w, h, anchorKey, opt) {
+  opt = opt || {};
+  const data = getWaveSource(anchorKey);
+  if (!data || !data.length) return;
+  const n = data.length;
+  const midY = y + h * 0.5;
+  const amp = h * (opt.amp || 0.34);
+
+  // 找峰值作为锚点，跟随移动（来自 audio-visualizer drawWave）
+  let maxV = 0, maxIdx = 0;
+  for (let i = 0; i < n; i++) {
+    const a = Math.abs(data[i] - 128);
+    if (a > maxV) { maxV = a; maxIdx = i; }
+  }
+  let anchor = AV_ANCHOR[anchorKey];
+  if (anchor < 0 || anchor === undefined) anchor = maxIdx;
+  else {
+    let d = maxIdx - anchor;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    anchor = ((anchor + d * (opt.follow || 0.22)) % n + n) % n;
+  }
+  AV_ANCHOR[anchorKey] = anchor;
+
+  const POINTS = Math.max(48, Math.min(360, Math.floor(w / 2.4)));
+  const pts = new Float32Array(POINTS * 2);
+  for (let p = 0; p < POINTS; p++) {
+    const t = p / (POINTS - 1);
+    const bufF = anchor + (t - 0.5) * n;
+    const bufIdx = ((bufF % n) + n) % n;
+    const i0 = Math.floor(bufIdx), i1 = (i0 + 1) % n, frac = bufIdx - i0;
+    const v = ((data[i0] * (1 - frac) + data[i1] * frac) - 128) / 128;
+    pts[p * 2] = x + t * w;
+    pts[p * 2 + 1] = midY - v * amp;
+  }
+
+  ctx2d.save();
+  ctx2d.beginPath();
+  ctx2d.rect(x, y, w, h);
+  ctx2d.clip();
+  ctx2d.globalCompositeOperation = 'lighter';
+  ctx2d.lineJoin = 'round'; ctx2d.lineCap = 'round';
+
+  const grad = ctx2d.createLinearGradient(x, 0, x + w, 0);
+  AV_STOPS.forEach(function (c, i) { grad.addColorStop(i / (AV_STOPS.length - 1), c); });
+
+  function path() {
+    ctx2d.beginPath();
+    ctx2d.moveTo(pts[0], pts[1]);
+    for (let i = 1; i < POINTS; i++) ctx2d.lineTo(pts[i * 2], pts[i * 2 + 1]);
+  }
+  // 三层描边：宽晕 → 中晕 → 亮芯 + 阴影发光
+  path(); ctx2d.strokeStyle = grad; ctx2d.globalAlpha = 0.18; ctx2d.lineWidth = 12; ctx2d.stroke();
+  path(); ctx2d.globalAlpha = 0.42; ctx2d.lineWidth = 4.5; ctx2d.stroke();
+  path(); ctx2d.globalAlpha = 1; ctx2d.lineWidth = 2.0 + maxV / 128 * 1.2;
+  ctx2d.shadowBlur = 16; ctx2d.shadowColor = 'rgba(34,211,238,.85)';
+  ctx2d.stroke(); ctx2d.shadowBlur = 0;
+
+  // 中轴线
+  ctx2d.globalAlpha = 0.12; ctx2d.strokeStyle = '#ffffff'; ctx2d.lineWidth = 1;
+  ctx2d.beginPath(); ctx2d.moveTo(x, midY); ctx2d.lineTo(x + w, midY); ctx2d.stroke();
+  ctx2d.restore();
+  return maxV;
+}
+
 function drawMonitor() {
   if (!monOpen) return;
   const cmd = AUD.vvvfState || { f: 0, mode: 'ASYNC', count: 1 };
@@ -4413,32 +4488,14 @@ function drawMonitor() {
   g.strokeStyle = 'rgba(110,190,225,.35)';
   g.beginPath(); g.moveTo(0, mid + .5); g.lineTo(W, mid + .5); g.stroke();
 
-  // 正弦参考波（三相基波，周期数随指令频率变化）
-  const cycles = Math.max(1, Math.min(6, f / 18));
-  const phase = uiTick * 0.18;   // 示波器滚动相位：静止也持续流动
-  g.strokeStyle = '#4f9fd6'; g.lineWidth = 1.6; g.beginPath();
-  for (let i = 0; i <= 320; i++) {
-    const t = i / 320, y = mid - Math.sin(t * PI * 2 * cycles + phase) * (H * 0.34);
-    if (i === 0) g.moveTo(0, y); else g.lineTo(t * W, y);
-  }
-  g.stroke();
+  // Wave 音频可视化：真实 VVVF 输出时域波形（来自 audio-visualizer 的 wave 模式）
+  drawAvWave(g, W, H, 0, 0, W, H, 'mon', { amp: 0.34, follow: 0.22 });
 
-  // 逆变器输出（按实际调制方式给出脉冲数，SYNC 为单脉冲方波）
-  g.strokeStyle = mode === 'SYNC' ? '#3dffa0' : (mode === 'ASYNC' ? '#7fd8ff' : '#ffd479');
-  g.lineWidth = 2; g.beginPath();
-  const steps = Math.max(2, pulses * 2 * cycles * 12);
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps, v = Math.sin(t * PI * 2 * cycles + phase) >= 0 ? 1 : -1;
-    const y = mid - v * (H * 0.29);
-    if (i === 0) g.moveTo(0, y); else { g.lineTo(t * W, g.__py); g.lineTo(t * W, y); }
-    g.__py = y;
-  }
-  g.stroke();
   // 示波器扫描线
   const sx = (uiTick * 9) % W;
   g.fillStyle = 'rgba(127,216,255,0.12)'; g.fillRect(sx, 0, 2, H);
   g.fillStyle = '#6f8ba0'; g.font = '11px Menlo,monospace'; g.textAlign = 'left';
-  g.fillText('U相 PWM 输出 / 正弦基波', 10, 16);
+  g.fillText('VVVF 输出波形 · WAVE 可视化', 10, 16);
   g.textAlign = 'right';
   g.fillText('f = v / 36 × 115 Hz', W - 10, 16);
 }
