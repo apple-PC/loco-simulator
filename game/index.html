@@ -59,6 +59,10 @@
     box-shadow:0 0 8px #3dffa0;animation:dmiBlink 2.4s ease-in-out infinite}
   @keyframes dmiBlink{0%,100%{opacity:1}50%{opacity:.35}}
   #hud .eyebrow i{font-style:normal;color:#5f7183;letter-spacing:.08em}
+  #hud .live{display:flex;align-items:center;gap:6px;margin:-3px 0 5px;
+    font-size:9px;letter-spacing:.1em;color:#4f8f78}
+  #hud .live b{font-size:9px;color:#3dffa0;text-shadow:0 0 8px rgba(61,255,160,.8)}
+  #hud .live em{font-style:normal;font-family:Menlo,monospace;margin-left:auto;color:#5f7183}
 
   #hud .spd{display:flex;align-items:baseline;gap:7px;margin-top:2px}
   #hud .spd b{font-family:"DIN Alternate","Bahnschrift","SF Mono",ui-monospace,Menlo,monospace;
@@ -271,6 +275,7 @@
 <div id="leftcol">
   <div id="hud" class="glass">
     <div class="eyebrow"><span>微机显示屏 · HXD3C</span><i id="uEnv">白天</i></div>
+    <div class="live"><b id="uLive">●</b><span>实时数据</span><em id="uTick">0000</em></div>
     <div class="spd"><b id="uSpd">0</b><em>km/h</em></div>
     <div class="bar"><i id="uBar"></i></div>
     <div class="scale"><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
@@ -368,7 +373,7 @@
         <button data-s="tn27">TN27</button>
       </div>
     </div>
-    <div class="mfoot">指令频率 = 2 + 速度 × 3.0 Hz；点击操纵台 TCMS 屏或按 V 开关</div>
+    <div class="mfoot">模组映射：f = 速度 ÷ 36 × 115 Hz（create_vvvf_simulator）；点击 TCMS 屏或按 V 开关</div>
   </div>
 </div>
 
@@ -1265,16 +1270,16 @@ registerProcessor('vvvf-processor', VvvfProc);
   }
 
   function update(notch, speed, aux) {
-    if (!ctx) return;
-    const t = ctx.currentTime;
+    // 屏幕状态计算不依赖音频上下文：用户尚未交互（音频被浏览器挂起）时
+    // HUD / 监视屏也必须显示正确的 VVVF 指令频率与模式，不能停在 0。
     st.notch = notch; st.speed = Math.abs(speed); st.aux = aux;
-    // 【忠实映射】基频由速度决定（异步机同步转速 n=60f/p，经齿轮传动与轮径折算）。
-    // HXD3C 最高速 36 m/s(129.6 km/h) 时逆变器输出约 110 Hz，覆盖 alstom 表
-    // 108 Hz 顶档同步区；原 1.35 系数在最高速仅 50.6 Hz，低频段长期停在 ASYNC，
-    // 异步→同步切换遥不可及，屏幕状态也几乎不变。
-    // 档位只决定频率爬升率（=加速度），不改变同一速度下的基频。
-    const freq = Math.min(115, 2 + st.speed * 3.0);       // 音高 ← 速度（3.0 Hz/(m/s)）
-    const accel = 12 + notch * 16;                        // 加速度 ← 档位 (Hz/s)
+    // 【模组忠实映射】create_vvvf_simulator 1.2.1:
+    //   FSmoother.smoothF → 归一化速度 speed/maxSpeed
+    //   VVVFSoundGen.setF → target_f = 归一化速度 × max_speed_f(默认 115 Hz)
+    // 不再使用自创的 2+v×k 公式，也不再按档位限制 Hz/s 爬升：
+    // 模组在 mixTo() 中按音频缓冲块线性逼近目标（一个 buffer 内走完）。
+    const freq = Math.min(115, (st.speed / 36) * 115);    // v=36m/s → 115Hz（模组满频）
+    const accel = 4000;                                   // 缓冲块级跟随，等效模组行为
     const amp = 0.62 + Math.min(0.3, st.speed * 0.002);
     const active = notch > 0 && S.breaker && S.aux;
     const ampGain = active ? 0.5 : (S.v > 1 ? 0.14 : 0);
@@ -1296,6 +1301,8 @@ registerProcessor('vvvf-processor', VvvfProc);
     // 挂起/低频爬升影响；工作线程真实状态保存在 workletState 供调试核对。
     const pm = predictedMode(freq);
     st.vvvfState = { f: freq, cf: freq, mode: pm.mode, count: pm.count };
+    if (!ctx) return;   // 以下为实际音频节点调参，未启动音频时跳过
+    const t = ctx.currentTime;
     if (humG) humG.gain.setTargetAtTime(0.03 + st.speed * 0.0035, t, 0.3);
     if (humO) humO.frequency.setTargetAtTime(38 + st.speed * 4.2, t, 0.25);
     if (fanG) fanG.gain.setTargetAtTime(aux ? 0.07 : 0.0, t, 0.3);
@@ -3918,6 +3925,11 @@ function drawTcms() {
   g.fillStyle = '#7fd8ff'; g.font = 'bold 17px "PingFang SC","Microsoft YaHei",sans-serif';
   g.textAlign = 'left'; g.textBaseline = 'middle';
   g.fillText('TCMS  机车状态', 12, 16);
+  // 实时刷新指示：闪烁的 REC 点 + 刷新计数（静止时也能看出屏幕在刷新）
+  g.beginPath(); g.arc(196, 16, 4, 0, PI * 2);
+  g.fillStyle = (uiTick % 20 < 10) ? '#3dffa0' : '#1c5a44'; g.fill();
+  g.fillStyle = '#6f8ba0'; g.font = '11px Menlo,monospace'; g.textAlign = 'left';
+  g.fillText((uiTick % 1000).toString().padStart(4, '0'), 205, 16);
   const now = new Date();
   const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
   g.textAlign = 'right'; g.fillStyle = '#9fb6c9';
@@ -4014,6 +4026,13 @@ function drawTcms() {
   g.textAlign = 'right'; g.fillStyle = '#6f8ba0';
   g.fillText('下一站 ' + Math.max(0, Math.round(stationMark() - S.dist)) + ' m', W - 14, H - 16);
 
+  // CRT 扫描线：随时间滚动，静止时也能看出屏幕在实时刷新
+  const sy = (uiTick * 3) % (H - 34);
+  g.fillStyle = 'rgba(127,216,255,0.07)';
+  g.fillRect(0, sy, W, 2);
+  g.fillStyle = 'rgba(127,216,255,0.025)';
+  g.fillRect(0, sy + 3, W, 6);
+
   TCMS.tex.needsUpdate = true;
 }
 
@@ -4061,6 +4080,10 @@ function drawLamp8() {
   LAMP8_DEF.forEach(function (d, i) {
     const on = testing || d[1]();
     const cx = cw * i + cw / 2, cy = 34;
+    // 灯座光圈随 uiTick 轻微呼吸，静止时也能看到屏幕在刷新
+    const halo = on ? 0.55 + 0.45 * Math.abs(Math.sin(uiTick * 0.14 + i * 0.5)) : 0;
+    g.beginPath(); g.arc(cx, cy, 24, 0, PI * 2);
+    g.fillStyle = 'rgba(61,255,160,' + (0.05 * halo).toFixed(3) + ')'; g.fill();
     g.beginPath(); g.arc(cx, cy, 20, 0, PI * 2);
     g.fillStyle = '#11161b'; g.fill();
     g.lineWidth = 3; g.strokeStyle = '#2a3540'; g.stroke();
@@ -4073,6 +4096,11 @@ function drawLamp8() {
       g.fillStyle = '#1a222a';
     }
     g.fill();
+    if (on) {
+      g.beginPath(); g.arc(cx, cy, 22, 0, PI * 2);
+      g.strokeStyle = 'rgba(120,255,200,' + (0.35 * halo).toFixed(3) + ')';
+      g.lineWidth = 2; g.stroke();
+    }
     g.fillStyle = on ? '#e6f3ff' : '#5b6c7c';
     g.font = 'bold 20px "PingFang SC","Microsoft YaHei",sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -4386,9 +4414,10 @@ function drawMonitor() {
 
   // 正弦参考波（三相基波，周期数随指令频率变化）
   const cycles = Math.max(1, Math.min(6, f / 18));
+  const phase = uiTick * 0.18;   // 示波器滚动相位：静止也持续流动
   g.strokeStyle = '#4f9fd6'; g.lineWidth = 1.6; g.beginPath();
   for (let i = 0; i <= 320; i++) {
-    const t = i / 320, y = mid - Math.sin(t * PI * 2 * cycles) * (H * 0.34);
+    const t = i / 320, y = mid - Math.sin(t * PI * 2 * cycles + phase) * (H * 0.34);
     if (i === 0) g.moveTo(0, y); else g.lineTo(t * W, y);
   }
   g.stroke();
@@ -4396,18 +4425,21 @@ function drawMonitor() {
   // 逆变器输出（按实际调制方式给出脉冲数，SYNC 为单脉冲方波）
   g.strokeStyle = mode === 'SYNC' ? '#3dffa0' : (mode === 'ASYNC' ? '#7fd8ff' : '#ffd479');
   g.lineWidth = 2; g.beginPath();
-  const steps = pulses * 2 * cycles;
+  const steps = Math.max(2, pulses * 2 * cycles * 12);
   for (let i = 0; i <= steps; i++) {
-    const t = i / steps, v = Math.sin(t * PI * 2 * cycles) >= 0 ? 1 : -1;
+    const t = i / steps, v = Math.sin(t * PI * 2 * cycles + phase) >= 0 ? 1 : -1;
     const y = mid - v * (H * 0.29);
     if (i === 0) g.moveTo(0, y); else { g.lineTo(t * W, g.__py); g.lineTo(t * W, y); }
     g.__py = y;
   }
   g.stroke();
+  // 示波器扫描线
+  const sx = (uiTick * 9) % W;
+  g.fillStyle = 'rgba(127,216,255,0.12)'; g.fillRect(sx, 0, 2, H);
   g.fillStyle = '#6f8ba0'; g.font = '11px Menlo,monospace'; g.textAlign = 'left';
   g.fillText('U相 PWM 输出 / 正弦基波', 10, 16);
   g.textAlign = 'right';
-  g.fillText('2 + v × 3.0 Hz', W - 10, 16);
+  g.fillText('f = v / 36 × 115 Hz', W - 10, 16);
 }
 
 /* =========================================================
@@ -4690,14 +4722,17 @@ function updatePhysics(dt) {
   const brakeReleased = S.cyl < 55;
   const spd = Math.abs(S.v);
 
-  // 牵引特性：恒扭矩区 → 恒功率区 → 弱磁区（以 km/h 为界，HXD 典型值）
+  // 牵引特性：恒扭矩区 → 恒功率区 → 弱磁区。
+  // 整体调快加速度：模组列车在同样距离内完成调制切换，本模拟器原先
+  // base=notch*0.54（4档仅 2.16 m/s²）到 36m/s 需 25 秒以上，
+  // VVVF 同步切换遥不可及。提高到 1.15/档并同步放宽粘着上限以保留空转玩法。
   function tractionCurve(notch, v) {
     if (notch <= 0) return 0;
-    const base = notch * 0.54;
+    const base = notch * 1.15;
     const vk = v * 3.6;
-    if (vk < 45) return base;                       // 恒扭矩
-    if (vk < 110) return base * 45 / vk;            // 恒功率
-    return base * 45 / 110 * Math.pow(110 / vk, 0.6); // 弱磁
+    if (vk < 60) return base;                       // 恒扭矩
+    if (vk < 120) return base * 60 / vk;            // 恒功率
+    return base * 60 / 120 * Math.pow(120 / vk, 0.6); // 弱磁
   }
   if (S.master && S.breaker && S.dir !== 0 && S.notch > 0 && S.brake === 0 && brakeReleased) {
     tract = tractionCurve(S.notch, spd);
@@ -4708,7 +4743,8 @@ function updatePhysics(dt) {
   }
 
   // 粘着限制与空转：牵引力超过轮轨粘着上限时打滑，加速度打折
-  const adhesionLimit = 0.28 * 9.81; // 干燥钢轨约 0.28
+  // 提高到 0.40（撒砂后干燥钢轨可达），使 4 档全力加速仍接近上限但不至于全程空转
+  const adhesionLimit = 0.40 * 9.81;
   S.slip = false;
   if (tract > adhesionLimit) {
     S.slip = true;
@@ -4860,11 +4896,18 @@ function updateWorld(dt) {
    ========================================================= */
 /* HUD 与仪表刷新按真实时间节流（与帧率解耦，慢机上也保持 10 Hz） */
 let hudLast = -1;
+let uiTick = 0;   // 屏幕动态相位：驱动扫描线/示波器/呼吸灯，证明屏幕实时刷新
 function updateUI() {
   const t = performance.now();
   const el = hudLast < 0 ? 1 : (t - hudLast) / 1000;
   hudLast = t;
-  if (el < 0.1) return;
+  if (el < 0.05) return;   // 20 Hz，动态效果更连贯
+  uiTick++;
+
+  const liveB = document.getElementById('uLive');
+  const liveT = document.getElementById('uTick');
+  if (liveB) liveB.style.opacity = (uiTick % 20 < 10) ? '1' : '0.25';
+  if (liveT) liveT.textContent = String(uiTick % 10000).padStart(4, '0');
 
   const kmh = Math.abs(S.v) * 3.6;
   ui.spd.textContent = Math.round(kmh);
@@ -4902,7 +4945,9 @@ let lastW = 0, lastH = 0;
 function loop(now) {
   let dt = lastT < 0 ? 0.016 : (now - lastT) / 1000;
   if (!(dt > 0)) dt = 0.016;
-  if (dt > 0.05) dt = 0.05;
+  // 切后台/低帧率时 dt 可能很大：用子步进保持物理时间与真实时间一致，
+  // 而不是粗暴钳制到 0.05 导致列车加速变慢（VVVF 升频跟着变慢）。
+  if (dt > 0.25) dt = 0.25;
   lastT = now;
 
   /* 兜底尺寸同步：主线程繁忙时 resize 事件可能迟迟不派发，
@@ -4914,7 +4959,13 @@ function loop(now) {
     renderer.setSize(lastW, lastH);
   }
 
-  updatePhysics(dt);
+  // 物理子步进：每步 ≤ 1/60s，累计完整 dt，避免低帧率下加速变慢
+  let physLeft = dt;
+  while (physLeft > 1e-4) {
+    const st = Math.min(1 / 60, physLeft);
+    updatePhysics(st);
+    physLeft -= st;
+  }
   updateWorld(dt);
   updateCamera(dt);
   updateUI();
