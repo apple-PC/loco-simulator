@@ -4899,9 +4899,10 @@ let hudLast = -1;
 let uiTick = 0;   // 屏幕动态相位：驱动扫描线/示波器/呼吸灯，证明屏幕实时刷新
 function updateUI() {
   const t = performance.now();
-  const el = hudLast < 0 ? 1 : (t - hudLast) / 1000;
+  // 【关键】只有通过节流时才推进 hudLast。此前无论是否 return 都更新时间戳，
+  // 导致 60 FPS 下每帧间隔 16.7ms < 50ms，节流永远命中，屏幕永久停在首帧。
+  if (hudLast >= 0 && t - hudLast < 50) return;   // 20 Hz
   hudLast = t;
-  if (el < 0.05) return;   // 20 Hz，动态效果更连贯
   uiTick++;
 
   const liveB = document.getElementById('uLive');
@@ -4929,9 +4930,8 @@ function updateUI() {
 let gaugeLast = -1;
 function updateGauges() {
   const t = performance.now();
-  const el = gaugeLast < 0 ? 1 : (t - gaugeLast) / 1000;
+  if (gaugeLast >= 0 && t - gaugeLast < 120) return;  // 8.3 Hz；同样只在通过时推进
   gaugeLast = t;
-  if (el < 0.12) return;
   drawGauges();
 }
 
@@ -5018,6 +5018,7 @@ window.__LOCO = {
   get TCMS() { return TCMS; }, get LAMP8() { return LAMP8; },
   drawTcms: drawTcms, drawLamp8: drawLamp8, applyLamps: applyLamps,
   setMon: setMon, toggleMon: toggleMon, drawMonitor: drawMonitor,
+  updateUI: updateUI, updateGauges: updateGauges,
   lampTest: function () { lampTestUntil = performance.now() + 1400; drawLamp8(); }
 };
 scene.updateMatrixWorld(true);
